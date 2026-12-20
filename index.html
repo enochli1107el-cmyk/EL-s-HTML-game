@@ -140,6 +140,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:12;background:rgba(16,20,18,.85);border:1px solid rgba(255,255,255,.22);padding:7px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1}
 #bv{position:absolute;right:14px;top:calc(62px + env(safe-area-inset-top,0px));width:86px;height:44px;margin:0;padding:0;font-size:.85rem;opacity:.9;touch-action:none;pointer-events:auto;background:#2f3a35}
+#bv.story{right:auto;left:14px}
 #tut{position:fixed;top:calc(62px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92vw,560px);z-index:12;background:rgba(16,22,20,.88);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:10px 14px;display:none;backdrop-filter:blur(4px)}
 #tut.on{display:block}
 #tutHead{display:flex;align-items:center;gap:10px}
@@ -157,7 +158,23 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #objText{font-size:.82rem;line-height:1.45;margin:2px 0 6px;color:#e8e6df}
 #map{width:100%;height:auto;display:block;border-radius:4px;background:#26292a}
 @media (max-width:560px){#storyUI{width:122px;top:calc(52px + env(safe-area-inset-top,0px));right:6px;padding:6px 8px}#objHead{font-size:.78rem}#objText{font-size:.72rem}}
+#banner{position:fixed;left:50%;top:20%;transform:translate(-50%,-50%);z-index:13;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s;width:min(94vw,640px)}
+#banner.on{opacity:1}
+#bannerT{font-size:clamp(1.7rem,6vw,2.7rem);font-weight:800;letter-spacing:.14em;color:#fff;text-shadow:0 3px 0 var(--accent),0 6px 22px rgba(0,0,0,.7)}
+#bannerS{margin-top:6px;font-size:clamp(.85rem,3vw,1.02rem);color:#ffe9c9;text-shadow:0 2px 8px rgba(0,0,0,.85)}
 #err{position:fixed;inset:auto 10px 10px 10px;z-index:99;background:#5a1410;color:#fff;padding:10px;border-radius:6px;display:none;font-size:.85rem}
+/* 封面地圖輪播：場景淡入淡出層＋右下角地圖名牌（點一下立即換下一張） */
+#mapFade{position:fixed;inset:0;background:#0a0d0c;opacity:0;pointer-events:none;z-index:5}
+#mapTag{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:31;display:none;flex-direction:column;gap:6px;align-items:stretch;min-width:138px;padding:9px 13px 10px;background:rgba(13,18,16,.72);border:1px solid rgba(255,255,255,.18);border-radius:8px;color:#f1eee6;text-align:left;backdrop-filter:blur(5px);cursor:pointer}
+#mapTag:hover{background:rgba(24,32,28,.85)}
+#mapTag .mtName{font-size:.92rem;font-weight:700;letter-spacing:.14em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#mapTag .mtName:before{content:"";width:7px;height:7px;background:var(--accent);flex:none}
+#mapTag .mtBar{height:3px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
+#mapTag .mtBar i{display:block;height:100%;width:0;background:#ffb84a}
+#mapTag .mtDots{display:flex;gap:5px}
+#mapTag .mtDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)}
+#mapTag .mtDots i.on{background:#ffb84a}
+@media (max-width:560px){#mapTag{min-width:0;padding:7px 10px 8px;gap:5px}#mapTag .mtName{font-size:.8rem;letter-spacing:.08em}#mapTag .mtDots{display:none}}
 </style>
 </head>
 <body>
@@ -174,6 +191,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <div id="hb"></div>
 <div id="tut"><div id="tutHead"><b id="tutTitle">教學 1 / 8</b><div id="tutBar"><i id="tutFill"></i></div></div><p id="tutText"></p><div id="tutBtns"><span data-i18n="tutHint">按 N 跳過這步 · 按 Q 離開教學</span><button id="tutSkip" data-i18n="tutSkip">跳過這步</button><button id="tutExit" data-i18n="tutExit">離開教學</button></div></div>
+<div id="banner"><div id="bannerT"></div><div id="bannerS"></div></div>
+<div id="mapFade"></div>
+<button id="mapTag" type="button"><span class="mtName" id="mapTagName"></span><span class="mtBar"><i id="mapTagBar"></i></span><span class="mtDots" id="mapTagDots"></span></button>
 <div id="storyUI"><div id="objHead"></div><div id="objText"></div><canvas id="map" width="160" height="122"></canvas></div>
 <div class="ov" id="ov">
  <div class="menuCol">
@@ -182,7 +202,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <nav id="menu" aria-label="主選單">
    <div class="panel" id="pMain">
     <div class="opt">
-     <button id="go"><span id="goLabel">開始遊戲</span><small id="goSmall" data-i18n="modeStory">故事模式（末日都市）</small></button>
+     <button id="go"><span id="goLabel">開始遊戲</span><small id="goSmall" data-i18n="modeStory">故事模式（都市→荒野→監獄→基地）</small></button>
      <button class="dx" id="moreb"><span data-i18n="catMore">更多</span><small data-i18n="moreBtnD">戰役、無盡模式與教學</small></button>
      <button class="dx" id="dexb"><span data-i18n="dexBtn">圖鑑</span><small data-i18n="dexBtnD">武器與敵人資料</small></button>
      <button class="dx" id="setb"><span data-i18n="settingsBtn">設定</span><small data-i18n="settingsBtnD">按鍵與語言</small></button>
@@ -273,7 +293,7 @@ const $=id=>document.getElementById(id);
 /* 語言選擇：繁體中文／简体中文／English／日本語，預設依瀏覽器語言 */
 const LANG={
 'zh-Hant':{title:'廢棄倉庫槍戰 3D',
- coverDesc:'故事模式：穿越末日大都市，依序到達指定區域，最後搭直升機撤離。每擊殺一名敵人獲得 $2，補給站會定時在附近出現。戰役與無盡模式在「更多」裡。',
+ coverDesc:'故事模式共四關：末日都市→荒野→監獄→軍事基地。依序到達指定區域，我軍同伴會與你並肩作戰；到達地點的次數越多，敵人就越多。最後在軍事基地搭直升機撤離。每擊殺一名敵人獲得 $2，補給站會定時在附近出現。戰役與無盡模式在「更多」裡。',
  bestSuffix:' 無盡最高紀錄：{n}。',menuLabel:'主選單',
  catControls:'操作說明',catStart:'開始作戰',catDiff:'難度',catMode:'模式',catMore:'更多',catLang:'語言',
  ctlMoveL:'移動',ctlMove:'WASD／方向鍵；手機拖左搖桿',
@@ -282,17 +302,23 @@ const LANG={
  ctlViewL:'視角',ctlView:'F 切換第一／第三人稱，第一人稱滑鼠永遠固定在準星上（Esc 解除後點一下或按任意鍵自動重鎖）；手機右上鍵切換，P 暫停',
  startGame:'開始遊戲',backCover:'返回封面',
  diffEasy:'簡單',diffEasyD:'敵人較少、傷害較低',diffNormal:'普通',diffNormalD:'標準挑戰',diffHard:'困難',diffHardD:'敵人更多、傷害更高',
- modeStory:'故事模式（末日都市）',modeStoryD:'穿越末日都市，搭直升機撤離',hudObj:'目標',objHead:'目標 {a} / 4',objDist:'距離 {d}m',
- storyObj:['前往西北路口的集合點','穿越市中心廣場','前往東側檢查站','前往東北停機坪，等待直升機'],
+ modeStory:'故事模式（都市→荒野→監獄→基地）',modeStoryD:'四關故事：都市、荒野、監獄、軍事基地',hudObj:'目標',objHead:'{name} · 目標 {a}/{n}',objDist:'距離 {d}m',
+ chapterNames:['第一關 · 末日都市','第二關 · 荒野','第三關 · 監獄','第四關 · 軍事基地'],
+ chapterSubs:['穿越末日都市，依序前往集合點','穿過荒野、跨過河流，抵達獵人小屋','拿起撬棍，和囚犯同伴一起越獄','攻入擴大的軍事基地，前往停機坪搭直升機撤離'],
+ shopNames:['補給站','獵人補給','走私補給','軍械庫'],
+ chapterClear:'關卡完成！前往下一關…',allyJoin:'我軍增援抵達！',allyDown:'一名我軍倒下了…',allyCount:'我軍 ×{n}',
+ storyObj:[['前往西北路口的集合點','穿越市中心廣場','前往東側檢查站','前往東北檢查站，離開都市'],
+  ['前往西北營地','跨過河流上的橋','前往東北獵人小屋'],
+  ['前往監獄操場','前往食堂','衝向東北大門'],
+  ['前往軍械庫','前往指揮部廣場','前往東北機庫','前往東南停機坪，等待直升機']],
  heliIncoming:'直升機正在接近停機坪，守住位置！',boardHeli:'直升機已降落，快登機！',
  shopArrived:'補給站已在附近出現（看小地圖綠色 $）',shopExpired:'補給站已離開，等待下一次補給',
- shopStoryHead:'補給站　持有金錢 ${m}',storyContinue:'繼續前進',
+ shopStoryHead:'{s}　持有金錢 ${m}',storyContinue:'繼續前進',
  objReached:'已到達目標 {a}！獎勵 $8，生命 +15',heliToast:'最後目標到達！直升機正在接近…',
  storyWin:'成功撤離！',storyWinMsg:'難度：{d}　用時 {time}，擊殺 {k} 名敵人。',
- storyLoseMsg:'難度：{d}　倒在目標 {a} / 4 前，擊殺 {k} 名敵人。',
- ctlShootStory:'滑鼠瞄準看準星（游標隱藏）＋左鍵，R 換彈；手機拖動畫面瞄準，按住射擊鍵開火（無自動瞄準）',
- ctlViewStory:'故事模式固定第一人稱，滑鼠永遠固定在準星上（手機拖動畫面轉向）；跟隨光柱與小地圖前往目標區，補給站定時在附近出現，最後搭直升機撤離',
- fpsOnly:'故事模式只有第一人稱',
+ storyLoseMsg:'難度：{d}　倒在{name}目標 {a}/{n} 前，擊殺 {k} 名敵人。',
+ ctlShootStory:'第三人稱滑鼠瞄準＋左鍵，第一人稱看中央準星，R 換彈；手機拖動畫面瞄準，按住射擊鍵開火（第一／第三人稱皆無自動瞄準）',
+ ctlViewStory:'故事模式一開始是第三人稱，F 切換第一／第三人稱，第一人稱滑鼠永遠固定在準星上（手機左上鍵切換、拖動畫面轉向）；四關依序是都市、荒野、監獄、軍事基地，我軍同伴會跟隨作戰；跟隨光柱與小地圖前往目標區，到達次數越多敵人越多，補給站定時在附近出現，最後搭直升機撤離',
  modeCampaign:'戰役（15 波）',modeCampaignD:'打完 15 波通關',modeEndless:'無盡模式',modeEndlessD:'擊殺數挑戰最高紀錄',
  tutorialBtn:'教學模式',tutorialBtnD:'8 步練習基本操作',dexBtn:'圖鑑',dexBtnD:'武器與敵人資料',
  moreBtnD:'戰役、無盡模式與教學',settingsBtn:'設定',settingsBtnD:'按鍵與語言',catKeys:'按鍵（電腦）',
@@ -317,10 +343,10 @@ const LANG={
  lockFail:'點一下畫面，把滑鼠固定在準星上',
  unlocked:'滑鼠已解除鎖定，點一下或按任意鍵重新固定在準星上',
  pauseTitle:'暫停',pauseHint:'按 P 或 Esc 繼續遊戲',pauseHintTM:'點「繼續遊戲」回到戰場',resumeBtn:'繼續遊戲',quitBtn:'返回封面',
- fpsToastTM:'第一人稱（自動瞄準）',fpsToastPC:'第一人稱：滑鼠固定在準星上，移動滑鼠轉向，F 切回第三人稱',tpsToast:'第三人稱',
+ fpsToastTM:'第一人稱（自動瞄準）',fpsToastStoryTM:'第一人稱（拖動畫面瞄準）',fpsToastPC:'第一人稱：滑鼠固定在準星上，移動滑鼠轉向，F 切回第三人稱',tpsToast:'第三人稱',
  errorPrefix:'發生錯誤：',unknownError:'未知錯誤',sec:'秒',
- scenes:['廢棄倉庫','沙漠廢墟','冰原基地','末日都市'],diffs:['簡單','普通','困難'],
- weapons:{pistol:'手槍',smg:'衝鋒槍',shotgun:'散彈槍',sniper:'狙擊槍',knife:'近戰刀',ar:'突擊步槍',laser:'穿透雷射',rocket:'火箭筒'},
+ scenes:['廢棄倉庫','沙漠廢墟','冰原基地','末日都市','荒野','監獄','軍事基地'],diffs:['簡單','普通','困難'],
+ weapons:{pistol:'手槍',smg:'衝鋒槍',shotgun:'散彈槍',sniper:'狙擊槍',knife:'近戰刀',crowbar:'撬棍',axe:'斧頭',ar:'突擊步槍',laser:'穿透雷射',rocket:'火箭筒'},
  skills:{dash:{n:'衝刺',d:'閃避並短暫無敵，冷卻 4 秒'},shield:{n:'護盾',d:'3 秒無敵，冷卻 12 秒'},grenade:{n:'手榴彈',d:'往游標投擲爆炸，冷卻 8 秒'}},
  dexHeadW:['鍵','武器','價格','彈匣','傷害','射程','裝彈','特色'],
  dexHeadE:['敵人','出現','血量','行為','傷害（簡單 / 普通 / 困難）'],
@@ -332,14 +358,24 @@ const LANG={
   ['起始','敵人血量 1/4','前方半圓揮砍，擊退敵人並擋子彈。子彈用完自動換刀'],
   ['$40','2','連射快，準度不錯。補彈 24 發 $8'],
   ['$50','2','穿過敵人，打到牆壁反彈一次。補彈 15 發 $8'],
-  ['$60','4 + 爆炸 4','打到敵人或牆壁會爆炸，換彈很慢。補彈 2 發 $10']],
+  ['$60','4 + 爆炸 4','打到敵人或牆壁會爆炸，換彈很慢。補彈 2 發 $10'],
+  ['故事·監獄','敵人血量 2/5','監獄關卡的近戰武器，揮擊範圍大、傷害高，獄警也怕它'],
+  ['故事·荒野','敵人血量 7/20','荒野關卡的近戰武器，劈砍野狼與盜獵者很好用']],
  enemyRows:[['步槍兵','第 1 波','中距離單發射擊'],
   ['散彈兵','第 2 波','貼近後一次射出 5 顆，射程短'],
   ['衝鋒兵','第 3 波','一次連射 4 發，移動較快'],
   ['爆破兵','第 3 波','衝向你自爆，不算擊殺也不給錢'],
   ['狙擊兵','第 4 波','遠距離，開槍前有紅色雷射線，傷害最高'],
   ['盾兵','第 5 波','慢速，正面只受 20% 傷害，要繞到側面'],
-  ['投彈兵','第 7 波','往你的位置丟手榴彈，紅圈約 0.7 秒後爆炸']],
+  ['投彈兵','第 7 波','往你的位置丟手榴彈，紅圈約 0.7 秒後爆炸'],
+  ['野狼','故事·荒野','快速衝向你撕咬，近身才攻擊'],
+  ['盜獵者','故事·荒野','拿獵槍貼近射擊，散彈威力大'],
+  ['盜獵狙擊手','故事·荒野','躲在遠處狙擊，開槍前有紅色雷射線'],
+  ['獄警','故事·監獄','拿警棍衝向你毆打，速度快'],
+  ['持槍獄警','故事·監獄','用手槍在中距離射擊'],
+  ['防暴獄警','故事·監獄','持大盾與警棍，正面只受 20% 傷害'],
+  ['基地士兵','故事·軍事基地','突擊步槍中距離連射'],
+  ['特種兵','故事·軍事基地','衝鋒槍四連射，移動很快']],
  tut:[['拖動左下角搖桿，移動一小段距離。','用 WASD 或方向鍵移動一小段距離。'],
   ['按住右下角「射擊」鍵，自動瞄準會鎖定紅色靶子，擊倒它。','移動滑鼠瞄準紅色靶子（看準星），按左鍵射擊擊倒它。'],
   ['手槍彈匣只剩 5 發。按右側「換彈」鍵，把彈匣補滿。','手槍彈匣只剩 5 發。按 R 換彈，把彈匣補滿。'],
@@ -349,7 +385,7 @@ const LANG={
   ['按右上角「第一人稱」鍵，切換到第一人稱視角。','按 F 切換到第一人稱視角（滑鼠會固定在中央準星上，移動滑鼠轉向）。'],
   ['在第一人稱中按住「射擊」鍵，自動瞄準會鎖定靶子，擊倒它。','移動滑鼠轉向瞄準（準星固定在中央），左鍵射擊擊倒靶子。按 Esc 可解除滑鼠鎖定，點畫面重新鎖定。','射擊擊倒靶子。']]},
 'zh-Hans':{title:'废弃仓库枪战 3D',
- coverDesc:'故事模式：穿越末日大都市，依序到达指定区域，最后搭直升机撤离。每击杀一名敌人获得 $2，补给站会定时在附近出现。战役与无尽模式在「更多」里。',
+ coverDesc:'故事模式共四关：末日都市→荒野→监狱→军事基地。依序到达指定区域，我军同伴会与你并肩作战；到达地点的次数越多，敌人就越多。最后在军事基地搭直升机撤离。每击杀一名敌人获得 $2，补给站会定时在附近出现。战役与无尽模式在「更多」里。',
  bestSuffix:' 无尽最高纪录：{n}。',menuLabel:'主菜单',
  catControls:'操作说明',catStart:'开始作战',catDiff:'难度',catMode:'模式',catMore:'更多',catLang:'语言',
  ctlMoveL:'移动',ctlMove:'WASD／方向键；手机拖左摇杆',
@@ -358,17 +394,23 @@ const LANG={
  ctlViewL:'视角',ctlView:'F 切换第一／第三人称，第一人称鼠标永远固定在准星上（Esc 解除后点一下或按任意键自动重锁）；手机右上键切换，P 暂停',
  startGame:'开始游戏',backCover:'返回封面',
  diffEasy:'简单',diffEasyD:'敌人较少、伤害较低',diffNormal:'普通',diffNormalD:'标准挑战',diffHard:'困难',diffHardD:'敌人更多、伤害更高',
- modeStory:'故事模式（末日都市）',modeStoryD:'穿越末日都市，搭直升机撤离',hudObj:'目标',objHead:'目标 {a} / 4',objDist:'距离 {d}m',
- storyObj:['前往西北路口的集合点','穿越市中心广场','前往东侧检查站','前往东北停机坪，等待直升机'],
+ modeStory:'故事模式（都市→荒野→监狱→基地）',modeStoryD:'四关故事：都市、荒野、监狱、军事基地',hudObj:'目标',objHead:'{name} · 目标 {a}/{n}',objDist:'距离 {d}m',
+ chapterNames:['第一关 · 末日都市','第二关 · 荒野','第三关 · 监狱','第四关 · 军事基地'],
+ chapterSubs:['穿越末日都市，依序前往集合点','穿过荒野、跨过河流，抵达猎人小屋','拿起撬棍，和囚犯同伴一起越狱','攻入扩大的军事基地，前往停机坪搭直升机撤离'],
+ shopNames:['补给站','猎人补给','走私补给','军械库'],
+ chapterClear:'关卡完成！前往下一关…',allyJoin:'我军增援抵达！',allyDown:'一名我军倒下了…',allyCount:'我军 ×{n}',
+ storyObj:[['前往西北路口的集合点','穿越市中心广场','前往东侧检查站','前往东北检查站，离开都市'],
+  ['前往西北营地','跨过河流上的桥','前往东北猎人小屋'],
+  ['前往监狱操场','前往食堂','冲向东北大门'],
+  ['前往军械库','前往指挥部广场','前往东北机库','前往东南停机坪，等待直升机']],
  heliIncoming:'直升机正在接近停机坪，守住位置！',boardHeli:'直升机已降落，快登机！',
  shopArrived:'补给站已在附近出现（看小地图绿色 $）',shopExpired:'补给站已离开，等待下一次补给',
- shopStoryHead:'补给站　持有金钱 ${m}',storyContinue:'继续前进',
+ shopStoryHead:'{s}　持有金钱 ${m}',storyContinue:'继续前进',
  objReached:'已到达目标 {a}！奖励 $8，生命 +15',heliToast:'最后目标到达！直升机正在接近…',
  storyWin:'成功撤离！',storyWinMsg:'难度：{d}　用时 {time}，击杀 {k} 名敌人。',
- storyLoseMsg:'难度：{d}　倒在目标 {a} / 4 前，击杀 {k} 名敌人。',
- ctlShootStory:'鼠标瞄准看准星（游标隐藏）＋左键，R 换弹；手机拖动画面瞄准，按住射击键开火（无自动瞄准）',
- ctlViewStory:'故事模式固定第一人称，鼠标永远固定在准星上（手机拖动画面转向）；跟随光柱与小地图前往目标区，补给站定时在附近出现，最后搭直升机撤离',
- fpsOnly:'故事模式只有第一人称',
+ storyLoseMsg:'难度：{d}　倒在{name}目标 {a}/{n} 前，击杀 {k} 名敌人。',
+ ctlShootStory:'第三人称鼠标瞄准＋左键，第一人称看中央准星，R 换弹；手机拖动画面瞄准，按住射击键开火（第一／第三人称皆无自动瞄准）',
+ ctlViewStory:'故事模式一开始是第三人称，F 切换第一／第三人称，第一人称鼠标永远固定在准星上（手机左上键切换、拖动画面转向）；四关依序是都市、荒野、监狱、军事基地，我军同伴会跟随作战；跟随光柱与小地图前往目标区，到达次数越多敌人越多，补给站定时在附近出现，最后搭直升机撤离',
  modeCampaign:'战役（15 波）',modeCampaignD:'打完 15 波通关',modeEndless:'无尽模式',modeEndlessD:'击杀数挑战最高纪录',
  tutorialBtn:'教学模式',tutorialBtnD:'8 步练习基本操作',dexBtn:'图鉴',dexBtnD:'武器与敌人资料',
  moreBtnD:'战役、无尽模式与教学',settingsBtn:'设置',settingsBtnD:'按键与语言',catKeys:'按键（电脑）',
@@ -393,10 +435,10 @@ const LANG={
  lockFail:'点一下画面，把鼠标固定在准星上',
  unlocked:'鼠标已解除锁定，点一下或按任意键重新固定在准星上',
  pauseTitle:'暂停',pauseHint:'按 P 或 Esc 继续游戏',pauseHintTM:'点「继续游戏」回到战场',resumeBtn:'继续游戏',quitBtn:'返回封面',
- fpsToastTM:'第一人称（自动瞄准）',fpsToastPC:'第一人称：鼠标固定在准星上，移动鼠标转向，F 切回第三人称',tpsToast:'第三人称',
+ fpsToastTM:'第一人称（自动瞄准）',fpsToastStoryTM:'第一人称（拖动画面瞄准）',fpsToastPC:'第一人称：鼠标固定在准星上，移动鼠标转向，F 切回第三人称',tpsToast:'第三人称',
  errorPrefix:'发生错误：',unknownError:'未知错误',sec:'秒',
- scenes:['废弃仓库','沙漠废墟','冰原基地','末日都市'],diffs:['简单','普通','困难'],
- weapons:{pistol:'手枪',smg:'冲锋枪',shotgun:'散弹枪',sniper:'狙击枪',knife:'近战刀',ar:'突击步枪',laser:'穿透雷射',rocket:'火箭筒'},
+ scenes:['废弃仓库','沙漠废墟','冰原基地','末日都市','荒野','监狱','军事基地'],diffs:['简单','普通','困难'],
+ weapons:{pistol:'手枪',smg:'冲锋枪',shotgun:'散弹枪',sniper:'狙击枪',knife:'近战刀',crowbar:'撬棍',axe:'斧头',ar:'突击步枪',laser:'穿透雷射',rocket:'火箭筒'},
  skills:{dash:{n:'冲刺',d:'闪避并短暂无敌，冷却 4 秒'},shield:{n:'护盾',d:'3 秒无敌，冷却 12 秒'},grenade:{n:'手榴弹',d:'往游标投掷爆炸，冷却 8 秒'}},
  dexHeadW:['键','武器','价格','弹匣','伤害','射程','装弹','特色'],
  dexHeadE:['敌人','出现','血量','行为','伤害（简单 / 普通 / 困难）'],
@@ -408,14 +450,24 @@ const LANG={
   ['起始','敌人血量 1/4','前方半圆挥砍，击退敌人并挡子弹。子弹用完自动换刀'],
   ['$40','2','连射快，准度不错。补弹 24 发 $8'],
   ['$50','2','穿过敌人，打到墙壁反弹一次。补弹 15 发 $8'],
-  ['$60','4 + 爆炸 4','打到敌人或墙壁会爆炸，换弹很慢。补弹 2 发 $10']],
+  ['$60','4 + 爆炸 4','打到敌人或墙壁会爆炸，换弹很慢。补弹 2 发 $10'],
+  ['故事·监狱','敌人血量 2/5','监狱关卡的近战武器，挥击范围大、伤害高'],
+  ['故事·荒野','敌人血量 7/20','荒野关卡的近战武器，劈砍野狼与盗猎者很好用']],
  enemyRows:[['步枪兵','第 1 波','中距离单发射击'],
   ['散弹兵','第 2 波','贴近后一次射出 5 颗，射程短'],
   ['冲锋兵','第 3 波','一次连射 4 发，移动较快'],
   ['爆破兵','第 3 波','冲向你自爆，不算击杀也不给钱'],
   ['狙击兵','第 4 波','远距离，开枪前有红色雷射线，伤害最高'],
   ['盾兵','第 5 波','慢速，正面只受 20% 伤害，要绕到侧面'],
-  ['投弹兵','第 7 波','往你的位置丢手榴弹，红圈约 0.7 秒后爆炸']],
+  ['投弹兵','第 7 波','往你的位置丢手榴弹，红圈约 0.7 秒后爆炸'],
+  ['野狼','故事·荒野','快速冲向你撕咬，近身才攻击'],
+  ['盗猎者','故事·荒野','拿猎枪贴近射击，散弹威力大'],
+  ['盗猎狙击手','故事·荒野','躲在远处狙击，开枪前有红色雷射线'],
+  ['狱警','故事·监狱','拿警棍冲向你殴打，速度快'],
+  ['持枪狱警','故事·监狱','用手枪在中距离射击'],
+  ['防暴狱警','故事·监狱','持大盾与警棍，正面只受 20% 伤害'],
+  ['基地士兵','故事·军事基地','突击步枪中距离连射'],
+  ['特种兵','故事·军事基地','冲锋枪四连射，移动很快']],
  tut:[['拖动左下角摇杆，移动一小段距离。','用 WASD 或方向键移动一小段距离。'],
   ['按住右下角「射击」键，自动瞄准会锁定红色靶子，击倒它。','移动鼠标瞄准红色靶子（看准星），按左键射击击倒它。'],
   ['手枪弹匣只剩 5 发。按右侧「换弹」键，把弹匣补满。','手枪弹匣只剩 5 发。按 R 换弹，把弹匣补满。'],
@@ -425,7 +477,7 @@ const LANG={
   ['按右上角「第一人称」键，切换到第一人称视角。','按 F 切换到第一人称视角（鼠标会固定在中央准星上，移动鼠标转向）。'],
   ['在第一人称中按住「射击」键，自动瞄准会锁定靶子，击倒它。','移动鼠标转向瞄准（准星固定在中央），左键射击击倒靶子。按 Esc 可解除鼠标锁定，点画面重新锁定。','射击击倒靶子。']]},
 en:{title:'Abandoned Warehouse Shooter 3D',
- coverDesc:'Story mode: cross the apocalyptic city, reach each marked zone, and escape by helicopter. Earn $2 per kill; supply stations appear nearby from time to time. Campaign and Endless are under More.',
+ coverDesc:'Story mode has four chapters: Apocalypse City, Wilderness, Prison and Military Base. Reach each marked zone with your allies at your side; the more zones you reach, the more enemies come. Escape by helicopter from the base. Earn $2 per kill; supply stations appear nearby. Campaign and Endless are under More.',
  bestSuffix:' Endless best: {n}.',menuLabel:'Main menu',
  catControls:'Controls',catStart:'Start',catDiff:'Difficulty',catMode:'Mode',catMore:'More',catLang:'Language',
  ctlMoveL:'Move',ctlMove:'WASD / arrows; mobile: drag the left stick',
@@ -434,17 +486,23 @@ en:{title:'Abandoned Warehouse Shooter 3D',
  ctlViewL:'View',ctlView:'F first/third person; in first person the mouse stays locked to the crosshair (after Esc, click or press any key to re-lock); mobile top-right button; P pauses',
  startGame:'Start Game',backCover:'Back to Cover',
  diffEasy:'Easy',diffEasyD:'Fewer enemies, less damage',diffNormal:'Normal',diffNormalD:'Standard challenge',diffHard:'Hard',diffHardD:'More enemies, more damage',
- modeStory:'Story (Apocalypse City)',modeStoryD:'Cross the ruined city, escape by helicopter',hudObj:'Objective',objHead:'Objective {a} / 4',objDist:'{d}m away',
- storyObj:['Reach the northwest intersection','Cross the downtown plaza','Reach the east checkpoint','Reach the northeast helipad and wait for the helicopter'],
+ modeStory:'Story (City→Wilds→Prison→Base)',modeStoryD:'Four chapters: city, wilderness, prison, military base',hudObj:'Objective',objHead:'{name} · Objective {a}/{n}',objDist:'{d}m away',
+ chapterNames:['Chapter 1 · Apocalypse City','Chapter 2 · Wilderness','Chapter 3 · Prison','Chapter 4 · Military Base'],
+ chapterSubs:['Cross the ruined city to each rendezvous point','Cross the wilderness and the river to the hunter cabin','Grab a crowbar and break out with your fellow inmates','Storm the expanded military base and reach the helipad'],
+ shopNames:['Supply Station','Hunter Supply','Smuggled Goods','Armory'],
+ chapterClear:'Chapter clear! Moving to the next chapter…',allyJoin:'Allied reinforcements have arrived!',allyDown:'An ally has fallen…',allyCount:'Allies ×{n}',
+ storyObj:[['Reach the northwest intersection','Cross the downtown plaza','Reach the east checkpoint','Reach the northeast checkpoint and leave the city'],
+  ['Reach the northwest camp','Cross the bridge over the river','Reach the northeast hunter cabin'],
+  ['Reach the prison yard','Reach the canteen','Rush the northeast gate'],
+  ['Reach the armory','Reach the command plaza','Reach the northeast hangar','Reach the southeast helipad and wait for the helicopter']],
  heliIncoming:'The helicopter is approaching the helipad — hold your position!',boardHeli:'The helicopter has landed — get aboard!',
  shopArrived:'A supply station has appeared nearby (green $ on the minimap)',shopExpired:'The supply station has left; wait for the next one',
- shopStoryHead:'Supply Station · Cash ${m}',storyContinue:'Keep Moving',
+ shopStoryHead:'{s} · Cash ${m}',storyContinue:'Keep Moving',
  objReached:'Objective {a} reached! +$8, +15 health',heliToast:'Final objective reached! The helicopter is coming…',
  storyWin:'Evacuation Complete!',storyWinMsg:'Difficulty: {d} · Time {time}, {k} kills.',
- storyLoseMsg:'Difficulty: {d} · Fell before objective {a} / 4, {k} kills.',
- ctlShootStory:'Crosshair aim (cursor hidden) + left click, R reload; on mobile drag to aim and hold Fire (no auto-aim)',
- ctlViewStory:'Story mode is first-person only, mouse locked to the crosshair (drag to look on mobile); follow the light pillar and minimap to each zone, supply stations appear nearby from time to time, and a helicopter picks you up at the end',
- fpsOnly:'Story mode is first-person only',
+ storyLoseMsg:'Difficulty: {d} · Fell in {name} before objective {a}/{n}, {k} kills.',
+ ctlShootStory:'Third person: mouse aim + left click; first person: center crosshair; R reload; on mobile drag to aim and hold Fire (no auto-aim in either view)',
+ ctlViewStory:'Story mode starts in third person; F toggles first/third person, and in first person the mouse stays locked to the crosshair (mobile: top-left button, drag to look); four chapters — city, wilderness, prison, military base — with allies fighting beside you. Follow the light pillar and minimap; the more zones you reach, the more enemies come. Supply stations appear nearby, and a helicopter picks you up at the end',
  modeCampaign:'Campaign (15 waves)',modeCampaignD:'Clear all 15 waves',modeEndless:'Endless',modeEndlessD:'Chase the kill record',
  tutorialBtn:'Tutorial',tutorialBtnD:'8 steps to learn the basics',dexBtn:'Codex',dexBtnD:'Weapons & enemy data',
  moreBtnD:'Campaign, endless & tutorial',settingsBtn:'Settings',settingsBtnD:'Keys & language',catKeys:'Keys (PC)',
@@ -469,10 +527,10 @@ en:{title:'Abandoned Warehouse Shooter 3D',
  lockFail:'Click to lock the mouse to the crosshair',
  unlocked:'Mouse unlocked — click or press any key to lock it back to the crosshair',
  pauseTitle:'Paused',pauseHint:'Press P or Esc to resume',pauseHintTM:'Tap Resume to return to the fight',resumeBtn:'Resume',quitBtn:'Back to cover',
- fpsToastTM:'First person (auto-aim)',fpsToastPC:'First person: mouse locked to the crosshair, move to look, F for third person',tpsToast:'Third person',
+ fpsToastTM:'First person (auto-aim)',fpsToastStoryTM:'First person (drag to aim)',fpsToastPC:'First person: mouse locked to the crosshair, move to look, F for third person',tpsToast:'Third person',
  errorPrefix:'Error: ',unknownError:'unknown error',sec:'s',
- scenes:['Abandoned Warehouse','Desert Ruins','Ice Base','Apocalypse City'],diffs:['Easy','Normal','Hard'],
- weapons:{pistol:'Pistol',smg:'SMG',shotgun:'Shotgun',sniper:'Sniper',knife:'Knife',ar:'Rifle',laser:'Laser',rocket:'Rocket'},
+ scenes:['Abandoned Warehouse','Desert Ruins','Ice Base','Apocalypse City','Wilderness','Prison','Military Base'],diffs:['Easy','Normal','Hard'],
+ weapons:{pistol:'Pistol',smg:'SMG',shotgun:'Shotgun',sniper:'Sniper',knife:'Knife',crowbar:'Crowbar',axe:'Axe',ar:'Rifle',laser:'Laser',rocket:'Rocket'},
  skills:{dash:{n:'Dash',d:'Dodge with brief invincibility, 4s cooldown'},shield:{n:'Shield',d:'3s invincibility, 12s cooldown'},grenade:{n:'Grenade',d:'Throw at the cursor and explode, 8s cooldown'}},
  dexHeadW:['Key','Weapon','Price','Mag','Damage','Range','Reload','Notes'],
  dexHeadE:['Enemy','Appears','HP','Behavior','Damage (Easy / Normal / Hard)'],
@@ -484,14 +542,24 @@ en:{title:'Abandoned Warehouse Shooter 3D',
   ['Starter','1/4 enemy HP','Frontal half-circle slash that knocks enemies back and blocks bullets. Auto-equips when out of ammo'],
   ['$40','2','Fast auto fire, good accuracy. Ammo +24 for $8'],
   ['$50','2','Pierces enemies and bounces once off walls. Ammo +15 for $8'],
-  ['$60','4 + 4 blast','Explodes on hitting an enemy or wall, slow reload. Ammo +2 for $10']],
+  ['$60','4 + 4 blast','Explodes on hitting an enemy or wall, slow reload. Ammo +2 for $10'],
+  ['Story · Prison','2/5 enemy HP','Prison chapter melee weapon: wide swing, heavy damage'],
+  ['Story · Wilderness','7/20 enemy HP','Wilderness chapter melee weapon, great against wolves and poachers']],
  enemyRows:[['Rifleman','Wave 1','Single shots at mid range'],
   ['Shotgunner','Wave 2','Closes in and fires 5 pellets, short range'],
   ['SMG Trooper','Wave 3','Fires 4-round bursts, moves faster'],
   ['Bomber','Wave 3','Charges and self-destructs; no kill credit or cash'],
   ['Sniper','Wave 4','Long range; red laser line before firing, highest damage'],
   ['Shield Trooper','Wave 5','Slow; takes only 20% damage from the front — flank it'],
-  ['Grenadier','Wave 7','Lobs grenades at your position; red ring explodes after ~0.7s']],
+  ['Grenadier','Wave 7','Lobs grenades at your position; red ring explodes after ~0.7s'],
+  ['Wolf','Story · Wilderness','Charges fast and bites up close'],
+  ['Poacher','Story · Wilderness','Closes in with a hunting shotgun'],
+  ['Poacher Sniper','Story · Wilderness','Snipes from afar; red laser line before firing'],
+  ['Prison Guard','Story · Prison','Charges with a baton, fast on his feet'],
+  ['Armed Guard','Story · Prison','Shoots a pistol at mid range'],
+  ['Riot Guard','Story · Prison','Big shield and baton; only 20% damage from the front'],
+  ['Base Soldier','Story · Military Base','Assault rifle fire at mid range'],
+  ['Special Forces','Story · Military Base','Four-round SMG bursts, moves fast']],
  tut:[['Drag the bottom-left stick to move a short distance.','Use WASD or the arrow keys to move a short distance.'],
   ['Hold the Fire button at bottom-right; auto-aim locks onto the red target. Take it down.','Move the mouse to aim at the red target (watch the crosshair) and left-click to shoot it down.'],
   ['Your pistol mag is down to 5 rounds. Tap Reload on the right to refill it.','Your pistol mag is down to 5 rounds. Press R to reload and refill it.'],
@@ -501,7 +569,7 @@ en:{title:'Abandoned Warehouse Shooter 3D',
   ['Tap the First Person button at top-right to switch to first-person view.','Press F to switch to first-person view (the mouse locks to the center crosshair; move it to look around).'],
   ['In first person, hold Fire; auto-aim locks onto the target. Take it down.','Move the mouse to aim (crosshair stays centered) and left-click to shoot the target down. Esc unlocks the mouse; click to re-lock.','Shoot the target down.']]},
 ja:{title:'廃墟倉庫シューター 3D',
- coverDesc:'ストーリーモード：終末の大都市を横断し、指定エリアを順に目指して最後はヘリで脱出。敵を倒すごとに $2、補給ステーションが定期的に近くに現れます。キャンペーンとエンドレスは「その他」にあります。',
+ coverDesc:'ストーリーモードは全4章：終末都市→荒野→刑務所→軍事基地。味方と共に指定エリアを順に目指し、到達するほど敵が増えます。最後は軍事基地からヘリで脱出。敵を倒すごとに $2、補給ステーションが定期的に近くに現れます。キャンペーンとエンドレスは「その他」にあります。',
  bestSuffix:' エンドレス最高記録：{n}。',menuLabel:'メインメニュー',
  catControls:'操作説明',catStart:'作戦開始',catDiff:'難易度',catMode:'モード',catMore:'その他',catLang:'言語',
  ctlMoveL:'移動',ctlMove:'WASD／方向キー；スマホは左スティックをドラッグ',
@@ -510,17 +578,23 @@ ja:{title:'廃墟倉庫シューター 3D',
  ctlViewL:'視点',ctlView:'Fで一人称／三人称；一人称ではマウスは常に照準に固定（Esc解除後はクリックか任意キーで再固定）；スマホは右上ボタン、Pで一時停止',
  startGame:'ゲーム開始',backCover:'表紙に戻る',
  diffEasy:'簡単',diffEasyD:'敵が少なくダメージも低い',diffNormal:'普通',diffNormalD:'標準の挑戦',diffHard:'困難',diffHardD:'敵が多くダメージも高い',
- modeStory:'ストーリー（終末都市）',modeStoryD:'終末都市を横断し、ヘリで脱出',hudObj:'目標',objHead:'目標 {a} / 4',objDist:'距離 {d}m',
- storyObj:['北西の交差点へ向かえ','中心広場を横断せよ','東側チェックポイントへ向かえ','北東のヘリポートへ向かい、ヘリを待て'],
+ modeStory:'ストーリー（都市→荒野→刑務所→基地）',modeStoryD:'全4章：都市、荒野、刑務所、軍事基地',hudObj:'目標',objHead:'{name} · 目標 {a}/{n}',objDist:'距離 {d}m',
+ chapterNames:['第1章 · 終末都市','第2章 · 荒野','第3章 · 刑務所','第4章 · 軍事基地'],
+ chapterSubs:['終末都市を横断し、集合地点を順に目指せ','荒野と川を越えて猟師の小屋へ','バールを持ち、囚人の仲間と脱獄せよ','拡大した軍事基地を攻め、ヘリポートから脱出せよ'],
+ shopNames:['補給ステーション','猟師の補給','密輸品','武器庫'],
+ chapterClear:'章クリア！次の章へ…',allyJoin:'味方の増援が到着！',allyDown:'味方が倒れた…',allyCount:'味方 ×{n}',
+ storyObj:[['北西の交差点へ向かえ','中心広場を横断せよ','東側チェックポイントへ向かえ','北東チェックポイントから都市を離れよ'],
+  ['北西のキャンプへ向かえ','川の橋を渡れ','北東の猟師の小屋へ向かえ'],
+  ['刑務所の中庭へ向かえ','食堂へ向かえ','北東の門へ突進せよ'],
+  ['武器庫へ向かえ','司令部広場へ向かえ','北東の格納庫へ向かえ','南東のヘリポートへ向かい、ヘリを待て']],
  heliIncoming:'ヘリがヘリポートに接近中。その場を守れ！',boardHeli:'ヘリが着陸した。乗り込め！',
  shopArrived:'補給ステーションが近くに出現（ミニマップの緑の $）',shopExpired:'補給ステーションは去った。次を待て',
- shopStoryHead:'補給ステーション　所持金 ${m}',storyContinue:'前進を続ける',
+ shopStoryHead:'{s}　所持金 ${m}',storyContinue:'前進を続ける',
  objReached:'目標 {a} に到達！報酬 $8、体力 +15',heliToast:'最終目標に到達！ヘリが接近中…',
  storyWin:'脱出成功！',storyWinMsg:'難易度：{d}　タイム {time}、{k} キル。',
- storyLoseMsg:'難易度：{d}　目標 {a} / 4 の手前で倒れた。{k} キル。',
- ctlShootStory:'照準（カーソル非表示）＋左クリック、R リロード；スマホはドラッグで照準、射撃ボタン長押しで発砲（自動照準なし）',
- ctlViewStory:'ストーリーモードは一人称固定でマウスは常に照準に固定（スマホはドラッグで視点移動）；光の柱とミニマップを頼りに目標エリアへ。補給ステーションが定期的に近くに現れ、最後はヘリが迎えに来ます',
- fpsOnly:'ストーリーモードは一人称のみです',
+ storyLoseMsg:'難易度：{d}　{name}の目標 {a}/{n} の手前で倒れた。{k} キル。',
+ ctlShootStory:'三人称はマウス照準＋左クリック、一人称は中央の照準、R リロード；スマホはドラッグで照準し、射撃ボタン長押しで発砲（一人称・三人称とも自動照準なし）',
+ ctlViewStory:'ストーリーモードは三人称で開始し、Fで一人称／三人称を切替、一人称ではマウスは常に照準に固定（スマホは左上ボタン、ドラッグで視点移動）；都市・荒野・刑務所・軍事基地の全4章で、味方が共に戦います。光の柱とミニマップを頼りに目標エリアへ。到達するほど敵が増え、補給ステーションが定期的に近くに現れ、最後はヘリが迎えに来ます',
  modeCampaign:'キャンペーン（15ウェーブ）',modeCampaignD:'15ウェーブクリアで制覇',modeEndless:'エンドレス',modeEndlessD:'キル数の最高記録に挑戦',
  tutorialBtn:'チュートリアル',tutorialBtnD:'8ステップで基本操作を練習',dexBtn:'図鑑',dexBtnD:'武器と敵のデータ',
  moreBtnD:'キャンペーン、エンドレス、チュートリアル',settingsBtn:'設定',settingsBtnD:'キーと言語',catKeys:'キー（PC）',
@@ -545,10 +619,10 @@ ja:{title:'廃墟倉庫シューター 3D',
  lockFail:'クリックしてマウスを照準に固定',
  unlocked:'マウスの固定が解除されました。クリックか任意キーで照準に再固定',
  pauseTitle:'一時停止',pauseHint:'PかEscで再開',pauseHintTM:'「ゲームに戻る」で戦場へ',resumeBtn:'ゲームに戻る',quitBtn:'表紙に戻る',
- fpsToastTM:'一人称（自動照準）',fpsToastPC:'一人称：マウスは照準に固定、動かして視点移動、F で三人称',tpsToast:'三人称',
+ fpsToastTM:'一人称（自動照準）',fpsToastStoryTM:'一人称（ドラッグで照準）',fpsToastPC:'一人称：マウスは照準に固定、動かして視点移動、F で三人称',tpsToast:'三人称',
  errorPrefix:'エラー：',unknownError:'不明なエラー',sec:'秒',
- scenes:['廃墟倉庫','砂漠の遺跡','氷原基地','終末都市'],diffs:['簡単','普通','困難'],
- weapons:{pistol:'ピストル',smg:'サブマシンガン',shotgun:'ショットガン',sniper:'スナイパー',knife:'ナイフ',ar:'ライフル',laser:'レーザー',rocket:'ロケット'},
+ scenes:['廃墟倉庫','砂漠の遺跡','氷原基地','終末都市','荒野','刑務所','軍事基地'],diffs:['簡単','普通','困難'],
+ weapons:{pistol:'ピストル',smg:'サブマシンガン',shotgun:'ショットガン',sniper:'スナイパー',knife:'ナイフ',crowbar:'バール',axe:'斧',ar:'ライフル',laser:'レーザー',rocket:'ロケット'},
  skills:{dash:{n:'ダッシュ',d:'回避して短時間無敵、クールダウン4秒'},shield:{n:'シールド',d:'3秒間無敵、クールダウン12秒'},grenade:{n:'グレネード',d:'カーソル位置に投げて爆発、クールダウン8秒'}},
  dexHeadW:['キー','武器','価格','マガジン','ダメージ','射程','リロード','特徴'],
  dexHeadE:['敵','出現','体力','行動','ダメージ（簡単 / 普通 / 困難）'],
@@ -560,14 +634,24 @@ ja:{title:'廃墟倉庫シューター 3D',
   ['初期装備','敵体力の1/4','前方半円を斬り、敵を吹き飛ばして弾も防ぐ。弾切れで自動装備'],
   ['$40','2','連射が速く精度も良い。弾薬+24で $8'],
   ['$50','2','敵を貫通し、壁で1回反射。弾薬+15で $8'],
-  ['$60','4 + 爆発4','敵や壁に当たると爆発、リロードが遅い。弾薬+2で $10']],
+  ['$60','4 + 爆発4','敵や壁に当たると爆発、リロードが遅い。弾薬+2で $10'],
+  ['ストーリー·刑務所','敵体力の2/5','刑務所章の近接武器。範囲が広く威力が高い'],
+  ['ストーリー·荒野','敵体力の7/20','荒野章の近接武器。狼や密猟者に有効']],
  enemyRows:[['ライフル兵','第1ウェーブ','中距離から単発射撃'],
   ['ショットガン兵','第2ウェーブ','接近して5発同時発射、射程は短い'],
   ['サブマシンガン兵','第3ウェーブ','4連射、移動が速い'],
   ['爆破兵','第3ウェーブ','突進して自爆。キルにも金にもならない'],
   ['スナイパー兵','第4ウェーブ','遠距離、発射前に赤いレーザー線、ダメージ最大'],
   ['シールド兵','第5ウェーブ','遅いが正面からは20%しかダメージを受けない。側面に回ろう'],
-  ['グレネード兵','第7ウェーブ','あなたの位置に手榴弾を投げる。赤い円は約0.7秒後に爆発']],
+  ['グレネード兵','第7ウェーブ','あなたの位置に手榴弾を投げる。赤い円は約0.7秒後に爆発'],
+  ['狼','ストーリー·荒野','高速で突進し、近距離で噛みつく'],
+  ['密猟者','ストーリー·荒野','猟銃で接近して撃つ'],
+  ['密猟スナイパー','ストーリー·荒野','遠距離から狙撃。発射前に赤いレーザー線'],
+  ['刑務官','ストーリー·刑務所','警棒で突進して殴る。足が速い'],
+  ['武装刑務官','ストーリー·刑務所','中距離からピストルで撃つ'],
+  ['機動隊刑務官','ストーリー·刑務所','大盾と警棒。正面からは20%しかダメージを受けない'],
+  ['基地の兵士','ストーリー·軍事基地','中距離からライフル連射'],
+  ['特殊部隊','ストーリー·軍事基地','サブマシンガン4連射、移動が速い']],
  tut:[['左下のスティックをドラッグして少し移動しましょう。','WASD または方向キーで少し移動しましょう。'],
   ['右下の「射撃」ボタンを押し続けると、自動照準が赤い的をロックします。倒しましょう。','マウスで赤い的を狙い（照準を見て）、左クリックで撃ち倒しましょう。'],
   ['ピストルのマガジンが残り5発です。右側の「リロード」ボタンで満タンにしましょう。','ピストルのマガジンが残り5発です。R を押してリロードしましょう。'],
@@ -605,7 +689,8 @@ function renderOverlayText(){
    $('ot').textContent=t(ovCtx.win?'storyWin':'overLose');
    $('om').textContent=ovCtx.win
     ?fmt(t('storyWinMsg'),{d:t('diffs')[diff],time:storyTimeStr(),k:kills})
-    :fmt(t('storyLoseMsg'),{d:t('diffs')[diff],a:Math.min(4,(story?story.zone:0)+1),k:kills});
+    :fmt(t('storyLoseMsg'),{d:t('diffs')[diff],name:t('chapterNames')[story?story.ch:0],
+     a:Math.min(curChapter().zones.length,(story?story.zone:0)+1),n:curChapter().zones.length,k:kills});
   }else{
    $('ot').textContent=t(ovCtx.win?'overWin':'overLose');
    let m=fmt(t('overMsg'),{d:t('diffs')[diff],w:wave,k:kills});
@@ -625,7 +710,7 @@ function renderOverlayText(){
 function waveLabel(){
  if(tut){$('waveL').textContent=t('hudWave');$('wave').textContent=t('tutorial');return}
  if(mode===2&&story){$('waveL').textContent=t('hudObj');
-  $('wave').textContent=Math.min(4,story.zone+1)+'/4';return}
+  $('wave').textContent=(story.ch+1)+'·'+Math.min(curChapter().zones.length,story.zone+1)+'/'+curChapter().zones.length;return}
  $('waveL').textContent=t('hudWave');
  $('wave').innerHTML=wave+(mode==0?'/15':'')+' <span class="hideS">('+sceneName(sc)+')</span>';
 }
@@ -645,7 +730,7 @@ function applyLang(){
  if($('shop').style.display==='flex')renderShop();
  if($('dex').style.display==='flex')dex(dexTab);
  if(P)syncHUD();
- waveLabel();applyView();
+ waveLabel();applyView();updateMapTag();
  if(mode===2&&story)updateStoryUI();
  if(tut&&!tut.done&&state==='play'){
   $('tutTitle').textContent=fmt(t('tutTitle'),{a:tut.step+1});
@@ -658,7 +743,7 @@ const keys={},joy={x:0,y:0,on:false};
 let mx=W/2,my=100,down=false,state='menu',best=0;
 let fps=false,fpsYaw=-Math.PI/2,fpsPitch=0,camBlend=0,bobPhase=0,mouseCX=innerWidth/2,mouseCY=innerHeight/2,lastMouseX=null,lastMouseY=null,toastT=0;
 let P,bullets=[],eb=[],enemies=[],packs=[],wave=1,kills=0,spawnLeft=0,spawnT=0,flash=0,shake=0,gren=[],eg=[],tur=[],diff=1,mode=2,dmgFlash=0,time=0;
-let tut=null,story=null,shopCtx='wave';
+let tut=null,story=null,shopCtx='wave',allies=[];
 /* 末日都市（2000×1520）：5×4 街區，街道寬 140；
    中央街區是廣場（目標 2），東北街區是停機坪（最後目標） */
 const CITY_WALLS=(()=>{
@@ -677,39 +762,488 @@ const CITY_WALLS=(()=>{
  return ws;
 })();
 const ZONES=[{x:400,y:380},{x:1000,y:570},{x:1600,y:950},{x:1800,y:190}];
+/* 第二關・荒野（2200×1600）：營地、河流與橋、獵人小屋；樹木／岩石／木屋／柵欄都是掩體 */
+const WILD_WALLS=(()=>{
+ const ws=[];
+ const add=(x,y,w,h,kind)=>ws.push({x:x,y:y,w:w,h:h,kind:kind});
+ /* 河流：南北向水道，只有中央的橋能通過 */
+ add(1040,0,110,740,'water');add(1040,960,110,640,'water');
+ /* 木屋 */
+ add(330,830,260,180,'cabin');add(1500,1050,300,200,'cabin');add(1900,640,260,190,'cabin');
+ add(150,180,240,170,'cabin');
+ /* 岩石 */
+ [[800,560,130,95],[690,1180,150,105],[1330,330,140,100],[1420,1380,160,110],
+  [1980,1120,130,95],[520,1420,140,95],[1620,760,120,90],[180,1240,110,85]].forEach(r=>add(r[0],r[1],r[2],r[3],'rock'));
+ /* 柵欄（留缺口通行） */
+ add(180,700,300,18,'fence');add(560,700,240,18,'fence');
+ add(1300,700,320,18,'fence');add(1700,700,300,18,'fence');
+ add(700,260,18,260,'fence');add(1680,1180,18,260,'fence');
+ /* 倒木掩體 */
+ [[420,1080,170,34],[1240,520,170,34],[1760,250,170,34],[900,1420,170,34]].forEach(r=>add(r[0],r[1],r[2],r[3],'log'));
+ /* 樹叢 */
+ [[250,480],[620,180],[880,300],[760,880],[480,620],[120,980],[900,1120],[620,1330],
+  [1240,180],[1560,480],[1850,180],[2050,420],[1280,900],[1520,900],[1880,1420],[2060,900],
+  [340,300],[980,640],[1180,1240],[760,420]].forEach(t=>add(t[0],t[1],76,76,'tree'));
+ return ws;
+})();
+/* 第三關・監獄（1900×1450）：牢房棟、操場、食堂、大門與瞭望塔 */
+const PRISON_WALLS=(()=>{
+ const ws=[];
+ const add=(x,y,w,h,kind)=>ws.push({x:x,y:y,w:w,h:h,kind:kind});
+ /* 牢房棟／工廠棟（街道相隔，保證能繞行） */
+ add(140,130,460,240,'cell');add(820,130,460,240,'cell');
+ add(140,560,460,260,'cell');add(820,560,460,260,'factory');add(1500,560,300,260,'cell');
+ add(140,1010,460,260,'cell');add(820,1010,300,260,'factory');add(1500,1010,300,260,'cell');
+ /* 瞭望塔 */
+ add(1480,180,120,120,'tower');add(660,880,100,100,'tower');add(1330,430,100,100,'tower');
+ /* 鐵絲網圍欄（留缺口） */
+ add(600,430,110,16,'fence');add(790,430,110,16,'fence');
+ add(1280,880,220,16,'fence');add(1580,880,220,16,'fence');
+ add(660,1240,16,210,'fence');
+ /* 箱子掩體 */
+ [[680,640,90,60],[1180,700,90,60],[420,900,90,60],[1620,1240,90,60],
+  [300,440,90,60],[1420,300,90,60],[980,1330,90,60]].forEach(r=>add(r[0],r[1],r[2],r[3],'crate'));
+ return ws;
+})();
+/* 第四關・軍事基地（2600×1900，擴大）：營房、軍械庫、指揮部、機庫、停機坪 */
+const BASE_WALLS=(()=>{
+ const ws=[];
+ const add=(x,y,w,h,kind)=>ws.push({x:x,y:y,w:w,h:h,kind:kind});
+ /* 建築群：4×3 街區，中央廣場與東南停機坪留空 */
+ const cols=[180,820,1460,2100],rows=[180,760,1340];
+ const kinds=[['armory','barracks','barracks','hangar'],
+              ['barracks','barracks',null,'hangar'],
+              ['barracks','barracks','command',null]];
+ cols.forEach((x,ci)=>rows.forEach((y,ri)=>{
+  const k=kinds[ri][ci];if(k)add(x,y,460,340,k);
+ }));
+ /* 瞭望塔 */
+ [[700,640],[1340,640],[1980,640],[700,1220],[1980,1220],[1340,180]].forEach(t=>add(t[0],t[1],90,90,'tower'));
+ /* 沙包防線 */
+ [[420,600,200,36],[1020,600,200,36],[1660,600,200,36],
+  [420,1180,200,36],[1660,1180,200,36],[1020,1760,200,36]].forEach(r=>add(r[0],r[1],r[2],r[3],'sandbag'));
+ /* 貨櫃與軍用車輛 */
+ [[760,900,70,190],[2020,900,70,190],[760,1480,70,190]].forEach((r,i)=>
+  ws.push({x:r[0],y:r[1],w:r[2],h:r[3],kind:'container',c:i%4}));
+ [[1150,700],[1800,1280],[500,1280],[2250,760]].forEach((r,i)=>
+  ws.push({x:r[0],y:r[1],w:34,h:72,car:1,mil:1,c:i%5}));
+ return ws;
+})();
+/* 故事模式四關：場景、尺寸、起點、目標區、我軍、近戰武器、敵人池（到達次數門檻） */
+const CHAPTERS=[
+ {sc:3,W:2000,H:1520,start:{x:400,y:1140,a:-Math.PI/2},zones:ZONES,
+  allies:2,allyKind:'survivor',melee:'knife',pcol:0x3d6f8e,
+  pool:[['rifle',3,0],['shotgun',2,1],['smg',2,2],['bomber',1,2],['sniper',1,3],['shield',1,3],['grenadier',1,4]]},
+ {sc:4,W:2200,H:1600,start:{x:320,y:1320,a:-Math.PI/2},
+  zones:[{x:520,y:480},{x:1095,y:850},{x:1820,y:420}],
+  allies:3,allyKind:'hunterAlly',melee:'axe',pcol:0x5d6b3a,
+  pool:[['wolf',3,0],['poacher',3,0],['hunter',1,6],['bomber',1,7]]},
+ {sc:5,W:1900,H:1450,start:{x:710,y:1180,a:-Math.PI/2},
+  zones:[{x:710,y:470},{x:1310,y:1140},{x:1690,y:300}],
+  allies:3,allyKind:'prisoner',melee:'crowbar',pcol:0xd96c26,
+  pool:[['guard',3,0],['guardPistol',3,0],['riot',2,9],['guardSniper',1,10]]},
+ {sc:6,W:2600,H:1900,start:{x:720,y:1620,a:-Math.PI/2},
+  zones:[{x:720,y:620},{x:1690,y:930},{x:2050,y:620},{x:2330,y:1510}],
+  allies:4,allyKind:'army',melee:'knife',pcol:0x4a5d3a,
+  pool:[['soldier',3,0],['specops',2,0],['shield',1,11],['grenadier',1,12],['sniper',1,12],['bomber',1,13]]}];
+const finalPad=()=>CHAPTERS[3].zones[3];
+const curChapter=()=>CHAPTERS[story?story.ch:0];
+const curZone=()=>curChapter().zones[story?story.zone:0];
+/* 戰役三圖（800×520，15 波輪替）：每張圖有自己的戰術布局與場景掩體，
+   通道都留足寬度繞行，玩家出生點（南側中央）與封面站位保持淨空。
+   廢棄倉庫＝貨架巷道（左右兩條側巷＋中央十字路口）；
+   沙漠廢墟＝環形斷牆廣場（四面入口＋中央石柱）；
+   冰原基地＝碉堡防線（兩道防線錯位，逼敵人走 Z 字路線）。 */
+const CAMP_WALLS=[
+ /* 廢棄倉庫：貨櫃、貨架、油桶、棧板、木箱 */
+ [{x:36,y:36,w:84,h:40,kind:'container',c:0},{x:680,y:36,w:84,h:40,kind:'container',c:2},
+  {x:245,y:78,w:120,h:34,kind:'shelf'},{x:435,y:78,w:120,h:34,kind:'shelf'},
+  {x:140,y:100,w:38,h:180,kind:'shelf'},{x:622,y:100,w:38,h:180,kind:'shelf'},
+  {x:245,y:205,w:64,h:40,kind:'barrel'},{x:491,y:205,w:64,h:40,kind:'barrel'},
+  {x:368,y:218,w:64,h:64,kind:'crate'},
+  {x:245,y:330,w:110,h:34,kind:'pallet'},{x:445,y:330,w:110,h:34,kind:'pallet'},
+  {x:84,y:398,w:72,h:58,kind:'crate'},{x:644,y:398,w:72,h:58,kind:'crate'}],
+ /* 沙漠廢墟：石柱、斷牆、岩石、木箱 */
+ [{x:105,y:85,w:44,h:44,kind:'pillar'},{x:651,y:85,w:44,h:44,kind:'pillar'},
+  {x:105,y:395,w:44,h:44,kind:'pillar'},{x:651,y:395,w:44,h:44,kind:'pillar'},
+  {x:250,y:92,w:110,h:28,kind:'ruin'},{x:440,y:92,w:110,h:28,kind:'ruin'},
+  {x:150,y:180,w:28,h:130,kind:'ruin'},{x:622,y:180,w:28,h:130,kind:'ruin'},
+  {x:255,y:198,w:76,h:40,kind:'rock'},{x:469,y:198,w:76,h:40,kind:'rock'},
+  {x:378,y:228,w:44,h:64,kind:'pillar'},
+  {x:255,y:320,w:90,h:26,kind:'ruin'},{x:455,y:320,w:90,h:26,kind:'ruin'},
+  {x:48,y:234,w:54,h:54,kind:'crate'},{x:698,y:234,w:54,h:54,kind:'crate'},
+  {x:250,y:392,w:110,h:28,kind:'ruin'},{x:440,y:392,w:110,h:28,kind:'ruin'}],
+ /* 冰原基地：冰牆、碉堡、木箱、油桶、貨櫃 */
+ [{x:368,y:66,w:64,h:42,kind:'icewall'},
+  {x:150,y:88,w:128,h:32,kind:'bunker'},{x:522,y:88,w:128,h:32,kind:'bunker'},
+  {x:255,y:160,w:56,h:56,kind:'crate'},{x:489,y:160,w:56,h:56,kind:'crate'},
+  {x:120,y:190,w:34,h:140,kind:'icewall'},{x:646,y:190,w:34,h:140,kind:'icewall'},
+  {x:250,y:300,w:120,h:32,kind:'bunker'},{x:430,y:300,w:120,h:32,kind:'bunker'},
+  {x:300,y:400,w:56,h:40,kind:'barrel'},{x:444,y:400,w:56,h:40,kind:'barrel'},
+  {x:70,y:410,w:110,h:44,kind:'container',c:1},{x:620,y:410,w:110,h:44,kind:'container',c:3}]];
 const SC=[
  {n:'廢棄倉庫',sky:0x2a332e,fog:0x2a332e,ground:'#4d5750',grid:'rgba(255,255,255,.07)',wf:0x8a6f4a,amb:0xbfd0c4,sun:0xffe3b3,sunI:2.3,
-  walls:[{x:180,y:130,w:90,h:24},{x:530,y:130,w:90,h:24},{x:180,y:366,w:90,h:24},{x:530,y:366,w:90,h:24},{x:370,y:230,w:60,h:60}]},
+  walls:CAMP_WALLS[0]},
  {n:'沙漠廢墟',sky:0xe8c890,fog:0xdec08a,ground:'#c2a26e',grid:'rgba(90,60,20,.14)',wf:0xa07c44,amb:0xfff0d0,sun:0xfff2cc,sunI:2.4,
-  walls:[{x:120,y:100,w:50,h:50},{x:630,y:100,w:50,h:50},{x:300,y:180,w:200,h:20},{x:120,y:330,w:50,h:50},{x:630,y:330,w:50,h:50},{x:250,y:380,w:30,h:60},{x:520,y:380,w:30,h:60}]},
+  walls:CAMP_WALLS[1]},
  {n:'冰原基地',sky:0xc4d6e2,fog:0xbccfdc,ground:'#b4c4ce',grid:'rgba(255,255,255,.4)',wf:0x6d8798,amb:0xeaf4ff,sun:0xffffff,sunI:2.2,
-  walls:[{x:100,y:200,w:200,h:20},{x:500,y:200,w:200,h:20},{x:370,y:70,w:60,h:100},{x:150,y:340,w:20,h:100},{x:630,y:340,w:20,h:100},{x:300,y:300,w:200,h:20}]},
+  walls:CAMP_WALLS[2]},
  {n:'末日都市',sky:0x96755a,fog:0x86644c,ground:'#45413d',grid:'rgba(255,255,255,.05)',wf:0x6b625a,amb:0xf0d2ae,sun:0xffa050,sunI:2.7,
-  walls:CITY_WALLS}];
+  walls:CITY_WALLS},
+ {n:'荒野',sky:0xa8c8b4,fog:0x9db8a4,ground:'#5c6b46',grid:'rgba(255,255,255,.05)',wf:0x6b5233,amb:0xd8ecd8,sun:0xfff0cc,sunI:2.5,
+  walls:WILD_WALLS},
+ {n:'監獄',sky:0x8fa3b0,fog:0x8496a2,ground:'#6a6f72',grid:'rgba(255,255,255,.08)',wf:0x7a7f82,amb:0xd8e4ee,sun:0xeaf2ff,sunI:2.2,
+  walls:PRISON_WALLS},
+ {n:'軍事基地',sky:0x8698ad,fog:0x7c8a9c,ground:'#565c58',grid:'rgba(255,255,255,.06)',wf:0x5d6b52,amb:0xdde8f2,sun:0xffdfae,sunI:2.5,
+  walls:BASE_WALLS}];
 let sc=SC[0],walls=sc.walls;
 const SK={dash:{n:'衝刺',price:20,cd:240,d:'閃避並短暫無敵，冷卻 4 秒'},shield:{n:'護盾',price:30,cd:720,d:'3 秒無敵，冷卻 12 秒'},grenade:{n:'手榴彈',price:26,cd:480,d:'往游標投擲爆炸，冷卻 8 秒'}};
 const DF=[{n:'簡單',hp:.7,dmg:6,cnt:.8,fr:1.3,res:48},{n:'普通',hp:1,dmg:10,cnt:1,fr:1,res:36},{n:'困難',hp:1.4,dmg:14,cnt:1.25,fr:.8,res:30}];
-const ET={rifle:{hp:2,sp:1,pref:170,col:0xa8362a,css:'#a8362a'},shotgun:{hp:3,sp:.9,pref:90,col:0xc97a1e,css:'#c97a1e'},smg:{hp:2,sp:1.15,pref:130,col:0x8a3fa8,css:'#8a3fa8'},sniper:{hp:1,sp:.6,pref:330,col:0x2d7f8f,css:'#2d7f8f'},
- bomber:{hp:2,sp:1.35,pref:0,col:0xe0c020,css:'#e0c020'},
- shield:{hp:6,sp:.7,pref:200,col:0x5a6a78,css:'#5a6a78'},
- grenadier:{hp:3,sp:.85,pref:260,col:0x4a8a3a,css:'#4a8a3a'}};
+const ET={rifle:{hp:2,sp:1,pref:170,col:0xa8362a,css:'#a8362a',beh:'rifle'},
+ shotgun:{hp:3,sp:.9,pref:90,col:0xc97a1e,css:'#c97a1e',beh:'shotgun'},
+ smg:{hp:2,sp:1.15,pref:130,col:0x8a3fa8,css:'#8a3fa8',beh:'smg'},
+ sniper:{hp:1,sp:.6,pref:330,col:0x2d7f8f,css:'#2d7f8f',beh:'sniper'},
+ bomber:{hp:2,sp:1.35,pref:0,col:0xe0c020,css:'#e0c020',beh:'bomber'},
+ shield:{hp:6,sp:.7,pref:200,col:0x5a6a78,css:'#5a6a78',beh:'rifle',shield:true},
+ grenadier:{hp:3,sp:.85,pref:260,col:0x4a8a3a,css:'#4a8a3a',beh:'grenadier'},
+ /* 荒野：野狼近身撕咬、盜獵者獵槍、盜獵狙擊手 */
+ wolf:{hp:2,sp:1.55,pref:0,col:0x6a6f75,css:'#6a6f75',beh:'melee',dm:.8,mcd:55,mr:42},
+ poacher:{hp:3,sp:.95,pref:110,col:0x5d6b3a,css:'#5d6b3a',beh:'shotgun'},
+ hunter:{hp:2,sp:.7,pref:330,col:0x7a5a34,css:'#7a5a34',beh:'sniper'},
+ /* 監獄：警棍獄警、持槍獄警、防暴獄警、瞭望塔狙擊獄警 */
+ guard:{hp:3,sp:1.18,pref:0,col:0x2c3e63,css:'#2c3e63',beh:'melee',dm:1,mcd:62,mr:48},
+ guardPistol:{hp:3,sp:1,pref:170,col:0x35507e,css:'#35507e',beh:'rifle'},
+ riot:{hp:7,sp:.78,pref:0,col:0x232a33,css:'#232a33',beh:'melee',dm:1.25,mcd:72,mr:50,shield:true},
+ guardSniper:{hp:2,sp:.65,pref:330,col:0x2c3e63,css:'#2c3e63',beh:'sniper'},
+ /* 軍事基地：士兵與特種兵 */
+ soldier:{hp:3,sp:1.05,pref:195,col:0x4a5d3a,css:'#4a5d3a',beh:'rifle'},
+ specops:{hp:3,sp:1.28,pref:145,col:0x22282e,css:'#22282e',beh:'smg'}};
 const WP={
  pistol:{n:'手槍',mag:12,cd:9,sp:.06,pel:1,dmg:1,spd:11,rel:70,price:0,buy:[12,2],gl:.55},
  smg:{n:'衝鋒槍',mag:30,cd:4,sp:.14,pel:1,dmg:1,spd:12,rel:90,price:16,buy:[30,6],gl:.75},
  shotgun:{n:'散彈槍',mag:6,cd:30,sp:.4,pel:6,dmg:1,spd:10,rel:100,price:24,buy:[6,4],gl:.95},
  sniper:{n:'狙擊槍',mag:5,cd:45,sp:.01,pel:1,dmg:4,spd:22,rel:110,price:36,buy:[5,6],gl:1.5},
  knife:{n:'近戰刀',mag:1,cd:22,melee:true,gl:.8},
+ crowbar:{n:'撬棍',mag:1,cd:26,melee:true,gl:.85,mdmg:1.6,rng:102},
+ axe:{n:'斧頭',mag:1,cd:26,melee:true,gl:.9,mdmg:1.4,rng:96},
  ar:{n:'突擊步槍',mag:24,cd:6,sp:.07,pel:1,dmg:2,spd:13,rel:85,price:40,buy:[24,8],gl:1.05},
  laser:{n:'穿透雷射',mag:15,cd:14,sp:.01,pel:1,dmg:2,spd:18,rel:90,price:50,p:true,bn:1,buy:[15,8],gl:1.0},
  rocket:{n:'火箭筒',mag:1,cd:40,sp:.02,pel:1,dmg:4,spd:7,rel:100,price:60,ex:4,buy:[2,10],gl:1.3}};
 const ORDER=['pistol','smg','shotgun','sniper','ar','laser','rocket'];
-const KO=['pistol','smg','shotgun','sniper','knife','ar','laser','rocket'];
+let KO=['pistol','smg','shotgun','sniper','knife','ar','laser','rocket']; /* 第 5 格近戰武器依故事關卡更換：刀／斧頭／撬棍 */
 const RG={pistol:420,smg:380,shotgun:280,sniper:900,ar:520,laser:600,rocket:700};
 let AC=null,lastSnd=0;
-function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+/* ===== 背景音樂與點選音效（WebAudio 即時合成，不載入音檔）=====
+   封面／故事／戰役（含無盡）／教學各一首循環配樂；故事是緊張狀態配樂，
+   依關卡變調換編曲，並隨敵人數量／距離與血量動態加層；戰役隨波次加層。
+   瀏覽器禁止自動播放，第一次點按或按鍵後才開始出聲。
+   商店、暫停、操作說明與結算畫面會自動壓低音樂（暫停再加低通悶住），
+   槍聲響起時也會短暫 duck，避免蓋住音效。 */
+let musicGain=null,musicFilter=null,duckGain=null,sfxGain=null,noiseBuf=null;
+let curTrack=null,curBus=null,musicStep=0,nextStepT=0,musicTimer=null,lastDuck='';
+let storyChCache=0,campWaveCache=1,storyTension=.3;
+const mf=m=>440*Math.pow(2,(m-69)/12); /* MIDI 音高 → 頻率 */
+function audio(){
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(!AC)return;
+ if(!musicGain){
+  const comp=AC.createDynamicsCompressor();
+  comp.threshold.value=-18;comp.ratio.value=6;comp.connect(AC.destination);
+  duckGain=AC.createGain();duckGain.connect(comp);          /* 槍聲 duck */
+  musicGain=AC.createGain();musicGain.gain.value=.9;musicGain.connect(duckGain);
+  musicFilter=AC.createBiquadFilter();musicFilter.type='lowpass';
+  musicFilter.frequency.value=14000;musicFilter.connect(musicGain);
+  sfxGain=AC.createGain();sfxGain.gain.value=.9;sfxGain.connect(comp);
+  noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
+  const d=noiseBuf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ }
+ if(AC.state==='suspended')AC.resume();
+ if(!musicTimer){nextStepT=AC.currentTime+.08;musicTimer=setInterval(scheduleMusic,90)}
+ musicTick();
+}
+function duckMusic(amount){if(!duckGain)return;const t=AC.currentTime;
+ duckGain.gain.cancelScheduledValues(t);
+ duckGain.gain.setTargetAtTime(amount,t,.015);
+ duckGain.gain.setTargetAtTime(1,t+.09,.14)}
 function snd(f0,f1,dur,type,vol){if(!AC)return;const t=AC.currentTime;if(t-lastSnd<.03)return;lastSnd=t;
  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
- g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur)}
+ g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g).connect(sfxGain||AC.destination);o.start(t);o.stop(t+dur);
+ if((vol||.05)>=.04)duckMusic(.62)}
+/* 點選項音效：導覽、選擇、開始、返回、購買各有不同聲音 */
+function uiTone(freq,delay,dur,type,vol,slide){
+ if(!AC||!sfxGain)return;const t=AC.currentTime+.01+(delay||0);
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';
+ o.frequency.setValueAtTime(freq,t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.035,t+.008);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g).connect(sfxGain);o.start(t);o.stop(t+dur+.02)}
+function uiClick(kind){
+ if(!AC)return;duckMusic(.82);
+ if(kind==='primary'){uiTone(523,0,.16,'triangle',.045);uiTone(659,.06,.16,'triangle',.045);uiTone(784,.12,.24,'triangle',.05)}
+ else if(kind==='select'){uiTone(880,0,.09,'sine',.04);uiTone(1319,.05,.13,'sine',.035)}
+ else if(kind==='back'){uiTone(740,0,.11,'triangle',.04);uiTone(523,.07,.16,'triangle',.04)}
+ else if(kind==='buy'){uiTone(988,0,.1,'sine',.04);uiTone(1319,.06,.1,'sine',.04);uiTone(1568,.12,.18,'sine',.045)}
+ else if(kind==='denied'){uiTone(185,0,.16,'sawtooth',.028,147)}
+ else if(kind==='weapon'){uiTone(700,0,.06,'square',.018,980)}
+ else{uiTone(622,0,.1,'triangle',.038,932);uiTone(932,.05,.12,'sine',.026)} /* nav */
+}
+function uiKindFor(b){
+ if(!b||b.disabled)return null;
+ const id=b.id||'';
+ if(id==='tutSkip')return null; /* 已有教學推進音，避免重疊 */
+ if(b.classList.contains('it'))return null; /* 商店購買另有金幣音 */
+ if(['go','ctlGo','next','resumeBtn','tutb'].includes(id))return 'primary';
+ if(id==='back'||id==='quitBtn'||id==='dxc'||id==='tutExit'||id==='pauBtn'||
+    b.hasAttribute('data-back')||b.classList.contains('backBtn'))return 'back';
+ if(b.closest&&b.closest('#dif'))return 'primary'; /* 選難度即開打 */
+ if(b.classList.contains('ch')||b.classList.contains('kb')||id==='tw'||id==='te')return 'select';
+ if(b.closest&&b.closest('#hb'))return b.classList.contains('no')?'denied':'weapon';
+ if(b.closest&&b.closest('#menu,#ov,#dex,#shop,#ctlOv,#pauseOv,#tut'))return 'nav';
+ if(id==='mapTag')return 'nav';
+ return null;
+}
+let lastUiBtn=null,lastUiAt=0;
+function handleUiPointer(e){
+ audio(); /* 第一次點按同時解鎖封面音樂 */
+ const b=e.target&&e.target.closest?e.target.closest('button'):null;
+ const kind=uiKindFor(b);if(!kind)return;
+ lastUiBtn=b;lastUiAt=performance.now();uiClick(kind);
+}
+addEventListener('pointerdown',handleUiPointer,true);
+addEventListener('click',e=>{ /* 鍵盤 Enter／Space 啟動按鈕時也出聲 */
+ const b=e.target&&e.target.closest?e.target.closest('button'):null;
+ if(!b||(b===lastUiBtn&&performance.now()-lastUiAt<700))return;
+ const kind=uiKindFor(b);if(kind){audio();uiClick(kind)}
+},true);
+addEventListener('keydown',()=>{audio()},true); /* 第一次按鍵也解鎖音樂 */
+document.addEventListener('visibilitychange',()=>{
+ if(!AC)return;
+ if(document.hidden){if(AC.state==='running')AC.suspend()}
+ else if(state!=='pause'&&AC.state==='suspended')AC.resume(); /* 暫停中不自動出聲，等玩家按繼續 */
+});
+/* --- 配樂合成器 --- */
+function tone(bus,midi,t,dur,type,vol,opts){
+ opts=opts||{};
+ const g=AC.createGain(),atk=opts.atk||.01;
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vol,t+atk);
+ if(opts.sus)g.gain.setValueAtTime(vol,t+dur*opts.sus); /* pad 保持音量到尾段才淡出 */
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ let dest=g;
+ if(opts.lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=opts.lp;
+  g.connect(f);dest=f}
+ dest.connect(bus);
+ const mk=det=>{const o=AC.createOscillator();o.type=type||'triangle';
+  o.frequency.setValueAtTime(mf(midi),t);if(det)o.detune.value=det;
+  o.connect(g);o.start(t);o.stop(t+dur+.05)};
+ if(opts.detune){mk(-opts.detune);mk(opts.detune)}else mk(0);
+ if(opts.harm)tone(bus,midi+12,t,dur*.55,'sine',vol*opts.harm,{});
+}
+function padChord(bus,ch,t,dur,vol,lp,off){
+ ch.c.forEach(m=>tone(bus,m+(off||0),t,dur,'sawtooth',vol,{atk:.45,lp:lp||900,detune:7,sus:.7}));
+}
+function bassNote(bus,midi,t,dur,vol,type){
+ tone(bus,midi,t,dur,type||'triangle',vol,{lp:650});
+ tone(bus,midi+12,t,dur*.7,'sine',vol*.35,{});
+}
+function noiseHit(bus,t,dur,vol,filterType,freq,q){
+ const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+ const f=AC.createBiquadFilter();f.type=filterType;f.frequency.value=freq;f.Q.value=q||.8;
+ const g=AC.createGain();g.gain.setValueAtTime(vol,t);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ src.connect(f);f.connect(g);g.connect(bus);src.start(t);src.stop(t+dur+.02);
+}
+function kick(bus,t,vol){
+ const o=AC.createOscillator(),g=AC.createGain();o.type='sine';
+ o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ o.connect(g);g.connect(bus);o.start(t);o.stop(t+.18);
+}
+const hat=(bus,t,vol,open)=>noiseHit(bus,t,open?.14:.04,vol,'highpass',7500,.7);
+const snare=(bus,t,vol)=>{noiseHit(bus,t,.13,vol,'bandpass',1900,.9);
+ tone(bus,55,t,.09,'triangle',vol*.7,{})};
+const clank=(bus,t,vol)=>{tone(bus,86,t,.22,'square',vol,{lp:3200});
+ tone(bus,93,t,.16,'square',vol*.6,{lp:3800})};
+const riser=(bus,t,dur,vol)=>{ /* 上升噪聲：故事模式緊張爬升用 */
+ const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+ const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=2.2;
+ f.frequency.setValueAtTime(420,t);
+ f.frequency.exponentialRampToValueAtTime(4200,t+dur);
+ const g=AC.createGain();g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vol,t+dur*.92);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ src.connect(f);f.connect(g);g.connect(bus);src.start(t);src.stop(t+dur+.02)};
+/* 和弦進行（b=低音 MIDI，c=和弦音）與主旋律（鍵=小節*16+步） */
+const COVER_CH=[{b:38,c:[62,65,69]},{b:34,c:[58,62,65]},{b:41,c:[57,60,65]},{b:33,c:[57,61,64]}];
+const COVER_MEL={0:74,6:77,11:69,20:67,26:65,32:70,38:69,43:65,52:74,60:72,
+ 64:72,70:69,75:65,84:67,90:69,96:76,102:73,107:69,116:71,122:73};
+/* 故事：i–♭II–i–V7 不解決循環（Dm–E♭–Dm–A7），主題是半音下行的不安短句 */
+const STORY_CH=[{b:38,c:[62,65,69]},{b:39,c:[63,67,70]},{b:38,c:[62,65,69]},{b:33,c:[61,64,67]}];
+const STORY_MEL={0:74,6:73,16:75,26:70,36:72,44:69,48:73,56:70,62:73};
+const CAMP_CH=[{b:40,c:[64,67,71]},{b:40,c:[64,67,71]},{b:36,c:[60,64,67]},{b:38,c:[62,66,69]},
+ {b:40,c:[64,67,71]},{b:40,c:[64,67,71]},{b:45,c:[57,60,64]},{b:35,c:[59,63,66]}];
+const CAMP_MEL={96:76,102:74,107:71,116:74,122:78};
+const TUT_CH=[{b:36,c:[60,64,67,71]},{b:33,c:[57,60,64,67]},{b:41,c:[53,57,60,64]},{b:43,c:[55,59,62,65]}];
+const TUT_MEL={0:67,8:64,16:69,24:67,32:65,40:69,48:71,56:74};
+const TRACK_BPM={cover:72,story:128,campaign:136,tutorial:84};
+const TRACK_VOL={cover:.92,story:.9,campaign:.8,tutorial:.86};
+/* 故事模式緊張值 0~1：敵人數量與距離、血量、到達次數與撤離階段決定，
+   配樂依此逐層疊加；進商店／看說明時降下來，起飛撤離後釋放 */
+function storyTensionTarget(){
+ if(state==='pause')return storyTension; /* 暫停凍結，繼續時不重頭爬 */
+ if(!story)return .3;
+ if(story.phase==='lift'||story.phase==='done')return .3;
+ let v=.26+Math.min(.16,story.arrivals*.014);
+ const n=enemies.length;
+ v+=Math.min(.32,n*.042);
+ if(P&&n){let d=1e9;for(const e of enemies)d=Math.min(d,Math.hypot(e.x-P.x,e.y-P.y));
+  if(d<280)v+=(280-d)/280*.28}
+ if(P&&P.hp<55)v+=(55-P.hp)/55*.3;
+ if(story.phase==='heliIn'||story.phase==='board')v=Math.max(v,.9);
+ if(state==='shop'||state==='controls'||state==='over')v*=.45;
+ return Math.min(1,v);
+}
+function scheduleStep(track,step,t){
+ const bus=curBus;if(!bus)return;
+ const bar=Math.floor(step/16),s=step%16;
+ if(track==='cover'){
+  const ch=COVER_CH[Math.floor(bar/2)%4];
+  if(s===0&&bar%2===0)padChord(bus,ch,t,60/72*8*.98,.02,850);
+  if(s===0)bassNote(bus,ch.b,t,1.6,.075,'sine');
+  if(s===8)bassNote(bus,ch.b+7,t,1.1,.04,'sine');
+  if(s===0)kick(bus,t,.05);if(s===10)kick(bus,t,.032);
+  if(s===4||s===12)hat(bus,t,.008,false);
+  const mel=COVER_MEL[(bar%8)*16+s];
+  if(mel)tone(bus,mel,t,1.05,'triangle',.062,{harm:.32});
+  if(bar%8===4&&s===0)tone(bus,84,t,1.6,'sine',.016,{});
+ }else if(track==='story'){
+  /* 緊張狀態配樂：心跳鼓＋時鐘滴答打底，緊張值越高逐層疊上
+     十六分音符弦樂 ostinato、切分和弦重擊與上升噪聲 */
+  if(s===0)storyChCache=story?story.ch:0;
+  if(s%4===0)storyTension+=(storyTensionTarget()-storyTension)*.3;
+  const ten=storyTension;
+  const ch=STORY_CH[bar%4],off=[0,5,-2,2][storyChCache]||0;
+  const wild=storyChCache===1,prison=storyChCache===2,base=storyChCache===3;
+  const barDur=60/TRACK_BPM.story*4,stepDur=barDur/16;
+  const accent=[0,3,6,10,12].includes(s);
+  /* 不協和 pad：和弦外加小二度鄰音，越緊張越亮、鄰音越大聲 */
+  if(s===0){padChord(bus,ch,t,barDur*.98,prison?.011:.014,700+ten*900,off);
+   tone(bus,ch.c[0]+13+off,t,barDur*.98,'sawtooth',.004+ten*.009,
+    {atk:.5,lp:900,detune:9,sus:.7})}
+  /* 低音踏板 ostinato：平靜時八分音符，緊張時十六分音符全開，切分重音 */
+  if(ten>.32||s%2===0){
+   const lift=s===6||s===14?12:s===11?1:0; /* s11 升小二度鄰音製造不安 */
+   bassNote(bus,ch.b+off+lift,t,stepDur*1.7,accent?.072:.038+ten*.018,
+    prison?'sine':wild?'triangle':'sawtooth');
+  }
+  /* 心跳：每小節兩下（lub-dub），緊張時第二下更重、半小節再來一次 */
+  if(s===0)kick(bus,t,.13+ten*.04);
+  if(s===3)kick(bus,t,.07+ten*.06);
+  if(ten>.55&&s===8)kick(bus,t,.11);
+  if(ten>.55&&s===11)kick(bus,t,.06+ten*.04);
+  /* 時鐘滴答：十六分音符高頻 tick，越緊張越大聲 */
+  hat(bus,t,(s%4===0?.02:.009)+ten*.014,false);
+  if(ten>.7&&s===14)hat(bus,t,.03,true);
+  /* 中層：短促弦樂 ostinato（根音踏板＋五度／小七度），過門檻才進來 */
+  if(ten>.3){
+   const pat=[0,0,12,0,0,7,0,12,0,0,12,0,10,7,12,0];
+   tone(bus,ch.b+24+off+pat[s],t,stepDur*1.5,wild?'triangle':'sawtooth',
+    (ten-.3)*.045*(accent?1.25:.8),{lp:prison?1500:2100});
+  }
+  /* 鼓組：中緊張起加 backbeat（監獄金屬敲擊、基地軍鼓滾奏收尾） */
+  if(ten>.38&&(s===4||s===12)){if(prison)clank(bus,t,.026);else snare(bus,t,wild?.05:.08)}
+  if(base&&ten>.7&&bar%4===3&&s>=12)snare(bus,t,.03+(s-12)*.014);
+  if(prison&&ten>.5&&(s===7||s===15))clank(bus,t,.016);
+  if(wild&&(s===0||s===8))tone(bus,ch.b+24+off,t,.3,'triangle',.028,{});
+  /* 高緊張：切分和弦重擊（外加 ♭9 刺音）＋每四小節末上升噪聲與半音爬升 */
+  if(ten>.62&&[0,6,10].includes(s)){
+   ch.c.forEach(m=>tone(bus,m+12+off,t,.22,'sawtooth',.02,{lp:2600,detune:5}));
+   tone(bus,ch.c[0]+13+off,t,.22,'sawtooth',.014,{lp:2600});
+  }
+  if(bar%4===3&&s===8&&ten>.45)riser(bus,t,stepDur*8,.012+ten*.03);
+  if(bar%4===3&&s>=12&&ten>.55)
+   tone(bus,69+off+(s-12),t,stepDur*1.6,'sawtooth',.02+ten*.014,{lp:2800});
+  /* 稀疏不安的主題（監獄隔小節才出現，更空曠） */
+  const mel=STORY_MEL[(bar%4)*16+s];
+  if(mel&&!(prison&&bar%2===1))
+   tone(bus,mel+off,t,.5,base?'square':'triangle',.04+ten*.012,
+    base?{lp:2200}:{harm:.22});
+ }else if(track==='campaign'){
+  if(s===0)campWaveCache=wave;
+  const ch=CAMP_CH[bar%8],hot=campWaveCache>=6,hotter=campWaveCache>=11;
+  bassNote(bus,ch.b+(s===14?12:0),t,.11,s%4===0?.068:.052,'sawtooth');
+  if(s===0||s===4||s===8||s===12)kick(bus,t,.16);
+  if(s===4||s===12)snare(bus,t,.085);
+  if(s%4===2)hat(bus,t,.028,s===14);
+  else if(hot)hat(bus,t,.011,false);
+  if([0,3,6,8,11,14].includes(s)){
+   tone(bus,ch.b+24,t,.13,'sawtooth',.026,{lp:1700});
+   tone(bus,ch.b+31,t,.13,'sawtooth',.02,{lp:1700});
+  }
+  if(hotter)tone(bus,ch.c[[0,1,2,1][s%4]]+12,t,.12,'square',.016,{lp:3000});
+  if(s===0&&bar%4===0)padChord(bus,ch,t,60/136*4,.011,900);
+  const mel=CAMP_MEL[(bar%8)*16+s];
+  if(mel)tone(bus,mel,t,.3,'square',.034,{lp:2400});
+ }else{ /* tutorial */
+  const ch=TUT_CH[bar%4];
+  if(s===0)padChord(bus,ch,t,60/84*4*.98,.015,1100);
+  if(s===0)bassNote(bus,ch.b,t,.9,.062,'sine');
+  if(s===8)bassNote(bus,ch.b+7,t,.7,.04,'sine');
+  if(s%2===0){
+   const idx=[0,2,1,3,2,1,2,3][s/2]%ch.c.length;
+   tone(bus,ch.c[idx]+12,t,.38,'sine',.036,{harm:.2});
+  }
+  if(s===4||s===12)hat(bus,t,.008,false);
+  if(s===0)tone(bus,84,t,.07,'sine',.014,{}); /* 木魚般的輕拍 */
+  const mel=TUT_MEL[(bar%4)*16+s];
+  if(mel)tone(bus,mel,t,.62,'triangle',.046,{harm:.25});
+ }
+}
+function scheduleMusic(){
+ if(!AC||!curTrack)return;
+ if(nextStepT<AC.currentTime-.15)nextStepT=AC.currentTime+.06;
+ const stepDur=60/TRACK_BPM[curTrack]/4;
+ while(nextStepT<AC.currentTime+.28){
+  scheduleStep(curTrack,musicStep,nextStepT);
+  musicStep++;nextStepT+=stepDur;
+ }
+}
+function desiredTrack(){
+ if(state==='menu')return 'cover';
+ if(tut)return state==='over'?'cover':'tutorial';
+ return mode===2?'story':'campaign'; /* 無盡與戰役共用戰役配樂 */
+}
+function musicTick(){
+ if(!AC||!musicGain)return;
+ const want=desiredTrack();
+ if(want!==curTrack){
+  const t=AC.currentTime;
+  if(curBus){const old=curBus;
+   old.gain.cancelScheduledValues(t);
+   old.gain.setTargetAtTime(0,t,.22);
+   setTimeout(()=>{try{old.disconnect()}catch(e){}},1100)}
+  curTrack=want;if(want==='story')storyTension=.3; /* 進故事模式從低緊張爬起 */
+  curBus=AC.createGain();
+  curBus.gain.setValueAtTime(0,t);
+  curBus.gain.setTargetAtTime(TRACK_VOL[want],t,.35);
+  curBus.connect(musicFilter);
+  musicStep=0;nextStepT=t+.07;
+ }
+ /* 依畫面壓低音樂：暫停最悶，商店／結算次之，操作說明略降 */
+ let vol=1,freq=14000;
+ if(state==='pause'){vol=.14;freq=650}
+ else if(state==='shop'){vol=.42;freq=1900}
+ else if(state==='controls'){vol=.62;freq=5200}
+ else if(state==='over'){vol=.34;freq=2600}
+ else if(state==='cutscene'){vol=.85}
+ const key=vol+'/'+freq;
+ if(key!==lastDuck){lastDuck=key;const t=AC.currentTime;
+  musicGain.gain.setTargetAtTime(.9*vol,t,.28);
+  musicFilter.frequency.setTargetAtTime(freq,t,.28)}
+}
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -755,14 +1289,235 @@ function limb(mat,r,ax,ay,az,bx,by,bz,parent){
  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
  m.castShadow=true;(parent||scene).add(m);return m}
 let worldG=null;
+/* 故事關卡的場景物件：依牆的 kind 渲染成樹木／岩石／木屋／牢房／機庫等 */
+function facadeMat(base,barred,band){
+ const ft=canvasTex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<1400;i++){g.fillStyle='rgba(0,0,0,'+Math.random()*.16+')';
+   g.fillRect(Math.random()*w,Math.random()*h,3,3)}
+  for(let r=0;r<4;r++)for(let c=0;c<6;c++){
+   const wx=14+c*40,wy=16+r*58;
+   g.fillStyle=Math.random()<.18?'#ffb84a':'#161b20';g.fillRect(wx,wy,26,34);
+   g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=2;g.strokeRect(wx,wy,26,34);
+   if(barred){g.strokeStyle='rgba(200,210,215,.85)';g.lineWidth=3;
+    for(let b=1;b<4;b++){g.beginPath();g.moveTo(wx+b*6.5,wy);g.lineTo(wx+b*6.5,wy+34);g.stroke()}}}
+  if(band){g.fillStyle=band;g.fillRect(0,0,w,16)}});
+ ft.repeat.set(3,1);
+ return new THREE.MeshStandardMaterial({map:ft,emissiveMap:ft,emissive:0x2c241c,roughness:.92});
+}
+function renderKindWall(wl,mats){
+ const ww=wl.w/20,dd=wl.h/20,cx=X(wl.x+wl.w/2),cz=Z(wl.y+wl.h/2),k=wl.kind;
+ const roofMat=mats.roof;
+ /* 依位置決定變化（破損高度、箱子擺法），每次重建長相一致 */
+ let seed=(wl.x*31+wl.y*17)%997+7;
+ const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ if(k==='tree'){
+  const pine=mats.pine,trunk=mats.trunk;
+  [[-.8,-.6],[.9,.7],[0,.1]].forEach(o=>{
+   cyl(trunk,.16,1.5,cx+o[0],.75,cz+o[1],worldG).castShadow=false;
+   [2.3,1.7,1.05].forEach((sc,j)=>{
+    const c=new THREE.Mesh(GEO.cone,pine);c.scale.set(sc,2.1,sc);
+    c.position.set(cx+o[0],2.1+j*1.15,cz+o[1]);c.castShadow=true;worldG.add(c)})});
+ }else if(k==='rock'){
+  const r=new THREE.Mesh(new THREE.DodecahedronGeometry(1),mats.stone);
+  r.scale.set(ww*.62,1.9,dd*.62);r.position.set(cx,.8,cz);
+  r.rotation.set(.4,(wl.x*7+wl.y)%3,.2);r.castShadow=r.receiveShadow=true;worldG.add(r);
+  const r2=new THREE.Mesh(new THREE.DodecahedronGeometry(1),mats.stone);
+  r2.scale.set(ww*.34,1.1,dd*.34);r2.position.set(cx+ww*.3,.45,cz+dd*.25);
+  r2.castShadow=true;worldG.add(r2);
+ }else if(k==='cabin'){
+  box(mats.log,ww,2.7,dd,cx,1.35,cz,worldG);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(.5,1,4),mats.cabinRoof);
+  roof.scale.set(ww*1.5,2.0,dd*1.5);roof.rotation.y=Math.PI/4;
+  roof.position.set(cx,3.7,cz);roof.castShadow=true;worldG.add(roof);
+  box(MAT.dark,.95,1.9,.12,cx,0.95,cz+dd/2+.04,worldG).castShadow=false;
+  const win=new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb84a,emissiveIntensity:1.5});
+  box(win,.7,.7,.1,cx-ww/4,1.7,cz+dd/2+.04,worldG).castShadow=false;
+  box(win,.7,.7,.1,cx+ww/4,1.7,cz+dd/2+.04,worldG).castShadow=false;
+ }else if(k==='water'){
+  const m=box(mats.water,ww,.16,dd,cx,.08,cz,worldG);
+  m.castShadow=false;
+ }else if(k==='log'){
+  const horiz=wl.w>=wl.h;
+  const c=cyl(mats.trunk,.42,horiz?ww:dd,cx,.42,cz,worldG);
+  c.rotation.z=horiz?Math.PI/2:0;if(!horiz)c.rotation.x=Math.PI/2;
+  const c2=cyl(mats.trunk,.34,horiz?ww*.8:dd*.8,cx,.95,cz,worldG);
+  c2.rotation.z=horiz?Math.PI/2:0;if(!horiz)c2.rotation.x=Math.PI/2;
+ }else if(k==='fence'){
+  const horiz=wl.w>=wl.h,len=horiz?ww:dd,n=Math.max(2,Math.round(len/1.4));
+  for(let i=0;i<=n;i++){
+   const t=-len/2+len*i/n;
+   cyl(MAT.steel,.055,2.3,horiz?cx+t:cx,1.15,horiz?cz:cz+t,worldG).castShadow=false}
+  const mesh=new THREE.Mesh(GEO.box,mats.fenceMesh);
+  mesh.scale.set(horiz?ww:.05,1.9,horiz?.05:dd);mesh.position.set(cx,1.15,cz);
+  worldG.add(mesh);
+  const rail=box(MAT.steel,horiz?ww:.09,.07,horiz?.09:dd,cx,2.28,cz,worldG);
+  rail.castShadow=false;
+ }else if(k==='tower'){
+  box(mats.concrete,ww*.72,5.6,dd*.72,cx,2.8,cz,worldG);
+  box(mats.towerCab,ww,1.7,dd,cx,6.4,cz,worldG);
+  const win=new THREE.MeshStandardMaterial({color:0xbfd8e8,emissive:0x5a7a8a,emissiveIntensity:.8});
+  box(win,ww+.06,.62,dd+.06,cx,6.55,cz,worldG).castShadow=false;
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(.5,1,4),roofMat);
+  roof.scale.set(ww*1.45,1.3,dd*1.45);roof.rotation.y=Math.PI/4;
+  roof.position.set(cx,7.9,cz);roof.castShadow=true;worldG.add(roof);
+ }else if(k==='hangar'){
+  box(mats.hangar,ww,3.4,dd,cx,1.7,cz,worldG);
+  const roof=new THREE.Mesh(GEO.cyl,mats.hangarRoof);
+  roof.scale.set(6.6,ww,dd);roof.rotation.z=Math.PI/2;
+  roof.position.set(cx,3.3,cz);roof.castShadow=true;worldG.add(roof);
+  box(MAT.dark,ww*.62,2.9,.14,cx,1.45,cz+dd/2+.05,worldG).castShadow=false;
+ }else if(k==='sandbag'){
+  const horiz=wl.w>=wl.h,len=horiz?ww:dd,n=Math.round(len/.85);
+  for(let row=0;row<2;row++)for(let i=0;i<n;i++){
+   const t=-len/2+.45+i*.85+(row?.4:0);
+   const b=sph(mats.sandbag,.95,.52,.8,horiz?cx+t:cx,.3+row*.42,horiz?cz:cz+t,worldG);
+   b.castShadow=false}
+ }else if(k==='container'){
+  const cols=[0x7a3b2a,0x33566b,0x4a5d3a,0x6b5a2e];
+  const base=new THREE.Color(cols[wl.c||0]);
+  const m=box(new THREE.MeshStandardMaterial({color:base,roughness:.7,metalness:.35}),
+   ww,2.6,dd,cx,1.3,cz,worldG);
+  box(MAT.dark,ww+.1,.14,dd+.1,cx,2.66,cz,worldG).castShadow=false;
+  /* 貨櫃波浪肋條（沿長邊兩側） */
+  const ribMat=new THREE.MeshStandardMaterial(
+   {color:base.clone().multiplyScalar(.72),roughness:.75,metalness:.3});
+  const horiz=wl.w>=wl.h,len=horiz?ww:dd,n=Math.max(3,Math.floor(len/.62));
+  for(let i=0;i<n;i++){
+   const t=-len/2+len*(i+.5)/n;
+   [-1,1].forEach(s=>{
+    const r=box(ribMat,horiz?.16:dd*0+.08,2.3,horiz?.08:.16,
+     horiz?cx+t:cx+s*(ww/2+.02),1.25,horiz?cz+s*(dd/2+.02):cz+t,worldG);
+    r.castShadow=false})}
+ }else if(k==='shelf'){
+  /* 倉庫貨架：立柱＋橘色橫樑＋三層貨箱 */
+  const horiz=wl.w>=wl.h,len=horiz?ww:dd,dep=horiz?dd:ww;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(o=>{
+   const px=horiz?cx+o[0]*(ww/2-.14):cx+o[0]*(ww/2-.14);
+   const pz=horiz?cz+o[1]*(dd/2-.14):cz+o[1]*(dd/2-.14);
+   box(mats.frame,.17,3.05,.17,px,1.52,pz,worldG).castShadow=false});
+  [.5,1.42,2.34].forEach(ly=>{
+   box(mats.frame,ww,.1,dd,cx,ly,cz,worldG).castShadow=false;
+   [-1,1].forEach(s=>{
+    const b=box(mats.beam,horiz?ww:.1,.17,horiz?.1:dd,
+     horiz?cx:cx+s*(ww/2-.05),ly+.04,horiz?cz+s*(dd/2-.05):cz,worldG);
+    b.castShadow=false});
+   const n=Math.max(2,Math.floor(len/1.15));
+   for(let i=0;i<n;i++){
+    if(rnd()<.18)continue;
+    const t=-len/2+len*(i+.5)/n,bh=.62+rnd()*.3;
+    const bx=horiz?cx+t:cx+(rnd()-.5)*.2,bz=horiz?cz+(rnd()-.5)*.2:cz+t;
+    const bxm=box(rnd()<.65?mats.crate:MAT.wood,
+     horiz?.92:dep*.72,bh,horiz?dep*.72:.92,bx,ly+.05+bh/2,bz,worldG);
+    bxm.castShadow=false}});
+  box(mats.beam,horiz?ww:.12,.14,horiz?.12:dd,cx,3.08,cz,worldG).castShadow=false;
+ }else if(k==='barrel'){
+  /* 油桶堆：依範圍排成陣列，顏色混雜 */
+  const nx=Math.max(1,Math.round(ww/.95)),nz=Math.max(1,Math.round(dd/.95));
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+   const px=cx-ww/2+ww*(i+.5)/nx,pz=cz-dd/2+dd*(j+.5)/nz;
+   const mat=mats.barrels[Math.floor(rnd()*mats.barrels.length)];
+   cyl(mat,.42,1.06,px,.53,pz,worldG);
+   cyl(MAT.dark,.44,.13,px,.62,pz,worldG).castShadow=false;
+   cyl(mat,.35,.07,px,1.09,pz,worldG).castShadow=false}
+ }else if(k==='pallet'){
+  /* 棧板低掩體：木棧板＋貨箱與沙包 */
+  box(MAT.wood,ww,.16,dd,cx,.3,cz,worldG);
+  [-.38,0,.38].forEach(o=>{
+   box(MAT.wood,ww,.24,.22,cx,.12,cz+o*dd,worldG).castShadow=false});
+  const n=Math.max(2,Math.floor(ww/1.5));
+  for(let i=0;i<n;i++){
+   const t=-ww/2+ww*(i+.5)/n;
+   if(rnd()<.4){
+    const b=sph(mats.sandbag,1.05,.55,.85,cx+t,.62,cz,worldG);b.castShadow=false;
+    const b2=sph(mats.sandbag,.95,.5,.8,cx+t,.98,cz,worldG);b2.castShadow=false;
+   }else{
+    const bh=.66+rnd()*.28;
+    box(mats.crate,1.12,bh,dd*.7,cx+t,.38+bh/2,cz,worldG).castShadow=false}}
+ }else if(k==='crate'){
+  /* 木箱堆：下層大箱＋上層小箱錯位 */
+  box(mats.crate,ww,1.18,dd,cx,.59,cz,worldG);
+  box(mats.crate,ww*.64,.95,dd*.64,
+   cx+(rnd()-.5)*ww*.22,1.65,cz+(rnd()-.5)*dd*.22,worldG);
+  if(ww>3.4)box(MAT.wood,ww*.4,.7,dd*.5,cx-ww*.24,1.52,cz+dd*.16,worldG)
+   .castShadow=false;
+ }else if(k==='ruin'){
+  /* 沙漠斷牆：磚牆主體＋參差破損的牆頭＋牆腳碎石 */
+  const horiz=wl.w>=wl.h,len=horiz?ww:dd;
+  box(mats.ruin,ww,1.55,dd,cx,.78,cz,worldG);
+  const n=Math.max(3,Math.floor(len/.85));
+  for(let i=0;i<n;i++){
+   if(rnd()<.3)continue;
+   const t=-len/2+len*(i+.5)/n,bh=.22+rnd()*.55;
+   const b=box(mats.ruin,horiz?len/n*.92:ww,bh,horiz?dd:len/n*.92,
+    horiz?cx+t:cx,1.55+bh/2,horiz?cz:cz+t,worldG);
+   b.castShadow=false}
+  for(let i=0;i<3;i++){
+   const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.24+rnd()*.26),mats.stone);
+   r.position.set(cx+(rnd()-.5)*ww,.16,cz+(rnd()-.5)*dd);
+   r.rotation.set(rnd()*3,rnd()*3,0);r.receiveShadow=true;worldG.add(r)}
+ }else if(k==='pillar'){
+  /* 遺跡石柱：柱礎＋柱身＋柱頭，高度依位置變化（有的已斷） */
+  const hh=2.3+Math.floor(rnd()*3)*.55;
+  box(mats.ruin,ww,.38,dd,cx,.19,cz,worldG);
+  cyl(mats.stoneLight,Math.min(ww,dd)*.3,hh,cx,.38+hh/2,cz,worldG);
+  if(rnd()>.28)box(mats.ruin,ww*.72,.34,dd*.72,cx,.55+hh,cz,worldG)
+   .castShadow=false;
+ }else if(k==='icewall'){
+  /* 冰牆：半透明冰磚錯位堆疊＋頂部冰錐 */
+  const horiz=wl.w>=wl.h,len=horiz?ww:dd,dep=horiz?dd:ww;
+  [0,1].forEach(row=>{
+   const n=Math.max(2,Math.round(len/1.35));
+   for(let i=0;i<n;i++){
+    const t=-len/2+len*(i+.5)/n+(row?.32:0);
+    if(Math.abs(t)>len/2-.4)continue;
+    const b=box(mats.ice,horiz?len/n*.94:dep,1.02,horiz?dep:len/n*.94,
+     horiz?cx+t:cx,.52+row*1.0,horiz?cz:cz+t,worldG);
+    b.castShadow=false}});
+  const n2=Math.max(2,Math.floor(len/1.1));
+  for(let i=0;i<n2;i++){
+   const t=-len/2+len*(i+.5)/n2;
+   const c=new THREE.Mesh(GEO.cone,mats.ice);
+   c.scale.set(.55,.75+rnd()*.6,.55);
+   c.position.set(horiz?cx+t:cx,2.35,horiz?cz:cz+t);
+   c.rotation.z=(rnd()-.5)*.3;worldG.add(c)}
+ }else if(k==='bunker'){
+  /* 冰原碉堡：混凝土低牆＋雪頂＋射擊孔 */
+  box(mats.bunker,ww,1.32,dd,cx,.66,cz,worldG);
+  box(mats.snow,ww+.26,.24,dd+.26,cx,1.44,cz,worldG).castShadow=false;
+  box(MAT.dark,ww*.68,.3,.1,cx,.98,cz+dd/2+.03,worldG).castShadow=false;
+  box(MAT.dark,ww*.68,.3,.1,cx,.98,cz-dd/2-.03,worldG).castShadow=false;
+  [-.3,.05,.34].forEach(o=>{
+   const s=sph(mats.snow,.95,.42,.8,cx+o*ww,1.62,cz+(rnd()-.5)*.5,worldG);
+   s.castShadow=false});
+ }else if(k==='cell'||k==='factory'||k==='barracks'||k==='armory'||k==='command'){
+  const hh=k==='command'?7.5:k==='factory'?5.2:6.2;
+  const mat=k==='cell'?mats.cell:k==='factory'?mats.factory:
+   k==='armory'?mats.armory:k==='command'?mats.command:mats.barracks;
+  box(mat,ww,hh,dd,cx,hh/2,cz,worldG);
+  box(roofMat,ww+.24,.28,dd+.24,cx,hh+.12,cz,worldG).castShadow=false;
+  if(k==='armory'||k==='command'){
+   const band=new THREE.MeshStandardMaterial({color:k==='armory'?0xe0522e:0xffb84a,
+    emissive:k==='armory'?0xe0522e:0xffb84a,emissiveIntensity:.55});
+   box(band,ww*.5,.5,.12,cx,hh-1.1,cz+dd/2+.06,worldG).castShadow=false}
+ }else return false;
+ return true;
+}
 function buildWorld(){
  if(worldG){scene.remove(worldG);worldG.traverse(o=>{if(o.material&&o.material.map)o.material.map.dispose()})}
  worldG=new THREE.Group();scene.add(worldG);
  const idx=SC.indexOf(sc);
  scene.background=new THREE.Color(sc.sky);scene.fog.color.set(sc.fog);
- scene.fog.near=idx===3?30:42;scene.fog.far=idx===3?108:105;
+ scene.fog.near=idx>=3?30:42;scene.fog.far=idx>=3?118:105;
  hemi.color.set(sc.amb);sun.color.set(sc.sun);sun.intensity=sc.sunI;
- const gtex=idx===3?canvasTex(512,512,(g,w,h)=>{g.fillStyle='#45413d';g.fillRect(0,0,w,h);
+ const gtex=idx>=3?canvasTex(512,512,(g,w,h)=>{
+   g.fillStyle=idx===4?'#5c6b46':idx===5?'#6a6f72':idx===6?'#565c58':'#45413d';g.fillRect(0,0,w,h);
+   if(idx===4){for(let i=0;i<260;i++){g.fillStyle='rgba('+(Math.random()<.5?'70,84,44':'122,104,66')+','+(.12+Math.random()*.2)+')';
+     g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,14+Math.random()*46,8+Math.random()*26,Math.random()*3,0,6.29);g.fill()}}
+   if(idx>=5){g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=3;
+     g.strokeRect(4,4,w-8,h-8);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);
+     g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke()}
+   if(idx===6){g.fillStyle='rgba(255,211,90,.5)';
+     for(let i=0;i<6;i++)g.fillRect(30+i*84,h/2-4,44,8)}
    for(let i=0;i<4200;i++){g.fillStyle='rgba('+(Math.random()<.6?'0,0,0':'210,190,160')+','+(Math.random()*.13)+')';
     g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*6,2+Math.random()*6)}
    g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=2;
@@ -770,12 +1525,54 @@ function buildWorld(){
     for(let j=0;j<5;j++){cx+=(Math.random()-.5)*90;cy+=(Math.random()-.5)*90;g.lineTo(cx,cy)}g.stroke()}
    g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=3;
    g.strokeRect(4,4,w-8,h-8)})
-  :canvasTex(512,512,(g,w,h)=>{g.fillStyle=sc.ground;g.fillRect(0,0,w,h);
-   for(let i=0;i<2600;i++){g.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+(Math.random()*.09)+')';
-    g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,2+Math.random()*5)}
-   g.strokeStyle=sc.grid;g.lineWidth=2;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*w/4,0);g.lineTo(i*w/4,h);g.stroke();g.beginPath();g.moveTo(0,i*h/4);g.lineTo(w,i*h/4);g.stroke()}});
- gtex.repeat.set(idx===3?16:10,idx===3?12:7);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(W/20+(idx===3?96:64),H/20+(idx===3?84:48)),
+  :canvasTex(512,512,(g,w,h)=>{
+   /* 戰役三圖地表：倉庫水泥地坪／沙漠沙紋／冰原雪地裂紋 */
+   g.fillStyle=sc.ground;g.fillRect(0,0,w,h);
+   if(idx===0){
+    for(let i=0;i<26;i++){g.fillStyle='rgba(20,26,22,'+(.05+Math.random()*.12)+')';
+     g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,
+      30+Math.random()*90,16+Math.random()*50,Math.random()*3,0,6.29);g.fill()}
+    g.strokeStyle='rgba(0,0,0,.34)';g.lineWidth=3;
+    for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*w/2,0);g.lineTo(i*w/2,h);g.stroke();
+     g.beginPath();g.moveTo(0,i*h/2);g.lineTo(w,i*h/2);g.stroke()}
+    g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;
+    for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*w/2+3,0);g.lineTo(i*w/2+3,h);g.stroke()}
+    g.strokeStyle='rgba(15,18,16,.4)';g.lineWidth=2;
+    for(let i=0;i<10;i++){g.beginPath();let cx2=Math.random()*w,cy2=Math.random()*h;
+     g.moveTo(cx2,cy2);
+     for(let j=0;j<4;j++){cx2+=(Math.random()-.5)*110;cy2+=(Math.random()-.5)*110;
+      g.lineTo(cx2,cy2)}g.stroke()}
+   }else if(idx===1){
+    for(let i=0;i<30;i++){g.fillStyle='rgba('+(Math.random()<.5?'150,112,62':'216,182,120')+','+(.08+Math.random()*.14)+')';
+     g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,
+      40+Math.random()*110,14+Math.random()*36,Math.random()*.7-.35,0,6.29);g.fill()}
+    g.lineWidth=3;
+    for(let r=0;r<16;r++){g.strokeStyle='rgba(122,88,42,'+(.1+Math.random()*.14)+')';
+     g.beginPath();
+     for(let x2=0;x2<=w;x2+=16){
+      const y2=r*h/16+Math.sin(x2/46+r*1.7)*9;
+      x2===0?g.moveTo(x2,y2):g.lineTo(x2,y2)}g.stroke()}
+    for(let i=0;i<240;i++){g.fillStyle='rgba(96,68,34,'+(.15+Math.random()*.3)+')';
+     g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*2.6,0,6.29);g.fill()}
+   }else{
+    for(let i=0;i<34;i++){g.fillStyle='rgba(255,255,255,'+(.1+Math.random()*.22)+')';
+     g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,
+      36+Math.random()*100,16+Math.random()*44,Math.random()*3,0,6.29);g.fill()}
+    for(let i=0;i<14;i++){g.fillStyle='rgba(120,150,170,'+(.06+Math.random()*.1)+')';
+     g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,
+      30+Math.random()*70,12+Math.random()*30,Math.random()*3,0,6.29);g.fill()}
+    g.strokeStyle='rgba(90,140,175,.5)';g.lineWidth=2;
+    for(let i=0;i<12;i++){g.beginPath();let cx2=Math.random()*w,cy2=Math.random()*h;
+     g.moveTo(cx2,cy2);
+     for(let j=0;j<5;j++){cx2+=(Math.random()-.5)*130;cy2+=(Math.random()-.5)*130;
+      g.lineTo(cx2,cy2)}g.stroke()}
+    for(let i=0;i<500;i++){g.fillStyle='rgba(255,255,255,'+(.25+Math.random()*.5)+')';
+     g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+   }
+   for(let i=0;i<2600;i++){g.fillStyle='rgba('+(Math.random()<.5?'0,0,0':'255,255,255')+','+(Math.random()*.07)+')';
+    g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*5,2+Math.random()*5)}});
+ gtex.repeat.set(idx>=3?Math.round(W/130):10,idx>=3?Math.round(H/130):7);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(W/20+(idx>=3?120:64),H/20+(idx>=3?104:48)),
   new THREE.MeshStandardMaterial({map:gtex,roughness:.94}));
  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;worldG.add(ground);
  const stripe=new THREE.MeshBasicMaterial({color:idx===1?0x8a5a1e:0xe0522e});
@@ -805,9 +1602,53 @@ function buildWorld(){
    return new THREE.MeshStandardMaterial({map:ft,emissiveMap:ft,emissive:0x3a2c1e,roughness:.9})})
   :null;
  const roofMat=new THREE.MeshStandardMaterial({color:0x35302c,roughness:.95});
+ /* 場景物件材質：戰役三圖與故事關卡共用（都市建築另用 facadeMats） */
+ const ruinTex=canvasTex(256,256,(g,w,h)=>{
+  g.fillStyle='#b08d55';g.fillRect(0,0,w,h);
+  const bh=32,bw=64;
+  for(let r=0;r<h/bh;r++)for(let c=-1;c<w/bw+1;c++){
+   const bx=c*bw+(r%2?bw/2:0),by=r*bh;
+   g.fillStyle='rgba('+(140+Math.random()*50|0)+','+(105+Math.random()*36|0)+',62,.55)';
+   g.fillRect(bx+2,by+2,bw-4,bh-4)}
+  g.strokeStyle='rgba(70,48,24,.55)';g.lineWidth=3;
+  for(let r=0;r<=h/bh;r++){g.beginPath();g.moveTo(0,r*bh);g.lineTo(w,r*bh);g.stroke()}
+  for(let i=0;i<1500;i++){g.fillStyle='rgba(60,40,18,'+Math.random()*.2+')';
+   g.fillRect(Math.random()*w,Math.random()*h,3,3)}
+  g.strokeStyle='rgba(50,34,16,.6)';g.lineWidth=2;
+  for(let i=0;i<6;i++){g.beginPath();let cx2=Math.random()*w,cy2=0;g.moveTo(cx2,cy2);
+   while(cy2<h){cx2+=(Math.random()-.5)*36;cy2+=28+Math.random()*30;g.lineTo(cx2,cy2)}g.stroke()}});
+ const kindMats=idx===3?null:{roof:roofMat,crate:crateMat,
+  pine:new THREE.MeshStandardMaterial({color:0x2c4a3a,roughness:.9}),
+  trunk:new THREE.MeshStandardMaterial({color:0x5a4230,roughness:.95}),
+  stone:new THREE.MeshStandardMaterial({color:idx===1?0xa8895c:0x8a8578,roughness:.95}),
+  stoneLight:new THREE.MeshStandardMaterial({color:0xc4a878,roughness:.92}),
+  ruin:new THREE.MeshStandardMaterial({map:ruinTex,roughness:.95}),
+  log:new THREE.MeshStandardMaterial({color:0x7a5a38,roughness:.9}),
+  cabinRoof:new THREE.MeshStandardMaterial({color:0x8a3b2a,roughness:.85}),
+  water:new THREE.MeshStandardMaterial({color:0x2e6b8a,roughness:.15,metalness:.1,transparent:true,opacity:.92}),
+  fenceMesh:new THREE.MeshStandardMaterial({color:0xb8c4c8,roughness:.4,metalness:.6,transparent:true,opacity:.34,side:THREE.DoubleSide}),
+  concrete:new THREE.MeshStandardMaterial({color:0x9aa0a2,roughness:.92}),
+  towerCab:new THREE.MeshStandardMaterial({color:0x6d7a80,roughness:.8}),
+  hangar:new THREE.MeshStandardMaterial({color:0x6b7a68,roughness:.85}),
+  hangarRoof:new THREE.MeshStandardMaterial({color:0x4e5c50,roughness:.7,metalness:.3}),
+  sandbag:new THREE.MeshStandardMaterial({color:0xa08c5e,roughness:.95}),
+  frame:new THREE.MeshStandardMaterial({color:0x3d4a56,roughness:.55,metalness:.5}),
+  beam:new THREE.MeshStandardMaterial({color:0xd96c26,roughness:.6,metalness:.25}),
+  barrels:[0x7a3b2a,0x33566b,0x4a5d3a,0x8a6f2e].map(c=>
+   new THREE.MeshStandardMaterial({color:c,roughness:.62,metalness:.4})),
+  ice:new THREE.MeshPhysicalMaterial({color:0xbfe4f2,roughness:.16,
+   transparent:true,opacity:.85,emissive:0x2a4a5a,emissiveIntensity:.35}),
+  bunker:new THREE.MeshStandardMaterial({color:0x7d8a90,roughness:.9}),
+  snow:new THREE.MeshStandardMaterial({color:0xeef4f8,roughness:.85}),
+  cell:idx>=5?facadeMat('#8b9296',true,null):null,
+  factory:idx>=5?facadeMat('#7d7a72',false,'#4a4d4a'):null,
+  barracks:idx>=5?facadeMat('#8a8f74',false,null):null,
+  armory:idx>=5?facadeMat('#7d8471',false,'#e0522e'):null,
+  command:idx>=5?facadeMat('#949a8c',false,'#ffb84a'):null};
  walls.forEach(wl=>{
   const ww=wl.w/20,dd=wl.h/20;
   if(wl.car){worldG.add(makeCar(wl));return}
+  if(wl.kind&&kindMats&&renderKindWall(wl,kindMats))return;
   if(idx===3){
    const hash=(wl.x*7+wl.y*13)%997,hh=6+hash%6;
    const m=box(facadeMats[hash%3],ww,hh,dd,X(wl.x+wl.w/2),hh/2,Z(wl.y+wl.h/2),worldG);
@@ -822,35 +1663,179 @@ function buildWorld(){
   const m=box(crateMat,ww,hh,dd,X(wl.x+wl.w/2),hh/2,Z(wl.y+wl.h/2),worldG);
   box(edgeMat,ww+.12,.16,dd+.12,m.position.x,hh+.06,m.position.z,worldG)});
  const rng=(a,b)=>a+Math.random()*(b-a);
+ /* 地面標線（遊戲座標）：幫玩家讀懂巷道與出生區，不影響碰撞 */
+ const mark=(color,op,sx,sz,gx,gy)=>{
+  const m=new THREE.Mesh(GEO.box,new THREE.MeshBasicMaterial(
+   {color:color,transparent:true,opacity:op,depthWrite:false}));
+  m.scale.set(sx,.03,sz);m.position.set(X(gx),.035,Z(gy));worldG.add(m);return m};
+ const ringMark=(color,op,r,gx,gy)=>{
+  const m=new THREE.Mesh(new THREE.RingGeometry(r-.17,r,44),
+   new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:op,
+    side:THREE.DoubleSide,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.position.set(X(gx),.04,Z(gy));worldG.add(m);return m};
  if(idx===0){
+  /* 廢棄倉庫：黃色巷道線、北牆捲門與窗帶、西牆、東／南低牆（不擋鏡頭） */
+  mark(0xffd35a,.5,.18,20,212,260);mark(0xffd35a,.5,.18,20,588,260);
+  mark(0xffd35a,.42,26,.18,400,302);
+  ringMark(0xffd35a,.55,2.5,400,250);
+  mark(0xffd35a,.6,6,.2,400,486);mark(0xffd35a,.6,.2,3.4,340,452);
+  mark(0xffd35a,.6,.2,3.4,460,452);
+  const corrTex=canvasTex(256,256,(g,w,h)=>{
+   g.fillStyle='#5d6a62';g.fillRect(0,0,w,h);
+   for(let x2=0;x2<w;x2+=16){
+    g.fillStyle='rgba(255,255,255,.13)';g.fillRect(x2,0,5,h);
+    g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x2+9,0,6,h)}
+   for(let i=0;i<900;i++){g.fillStyle='rgba(30,26,20,'+Math.random()*.22+')';
+    g.fillRect(Math.random()*w,Math.random()*h,3,3)}
+   g.fillStyle='rgba(40,34,26,.35)';g.fillRect(0,h-42,w,42)});
+  corrTex.repeat.set(6,1);
+  const corr=new THREE.MeshStandardMaterial({map:corrTex,roughness:.8,metalness:.3});
+  box(corr,48,5.6,.6,0,2.8,-bz-2.4,worldG).castShadow=false;
+  box(corr,.6,4.8,32,-bx-2.4,2.4,0,worldG).castShadow=false;
+  box(kindMats.concrete,.5,1.05,27,bx+1.9,.52,0,worldG).castShadow=false;
+  box(kindMats.concrete,44,.65,1.4,0,.32,bz+1.5,worldG).castShadow=false;
+  box(MAT.dark,48,.35,.4,0,5.85,-bz-2.4,worldG).castShadow=false;
+  box(MAT.dark,.4,.35,32,-bx-2.4,5.0,0,worldG).castShadow=false;
+  const winMat=new THREE.MeshStandardMaterial({color:0xffd9a0,
+   emissive:0xffb84a,emissiveIntensity:1.15});
+  box(winMat,44,.8,.12,0,4.72,-bz-2.05,worldG).castShadow=false;
+  box(winMat,.12,.8,28,-bx-2.05,3.95,0,worldG).castShadow=false;
+  box(kindMats.beam,11,.72,.14,0,5.32,-bz-2.02,worldG).castShadow=false;
+  [-12,0,12].forEach(dx=>{
+   box(MAT.dark,6.4,3.7,.18,dx,1.85,-bz-2.02,worldG).castShadow=false;
+   for(let i=0;i<5;i++)
+    box(MAT.steel,6.4,.07,.06,dx,.55+i*.72,-bz-1.9,worldG).castShadow=false;
+   box(kindMats.beam,6.8,.3,.2,dx,3.85,-bz-2.0,worldG).castShadow=false});
   const contCols=[0x7a3b2a,0x33566b,0x4a5d3a,0x6b5a2e];
-  for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.3,rad=rng(30,40);
-   const m=box(new THREE.MeshStandardMaterial({color:contCols[i%4],roughness:.7,metalness:.35}),6,2.6,2.5,Math.cos(a)*rad,1.3,Math.sin(a)*rad*.72,worldG);
-   m.rotation.y=-a+rng(-.3,.3);if(i%3===0){const m2=box(m.material,6,2.6,2.5,m.position.x,3.9,m.position.z,worldG);m2.rotation.y=m.rotation.y}}
+  for(let i=0;i<7;i++){
+   const north=i<5,px=north?-19+i*9.5:-27.5,pz=north?-21.5:-12+(i-5)*11;
+   const m=box(new THREE.MeshStandardMaterial(
+    {color:contCols[i%4],roughness:.7,metalness:.35}),
+    6,2.6,2.5,px,1.3,pz,worldG);
+   m.rotation.y=north?rng(-.08,.08):Math.PI/2+rng(-.08,.08);
+   m.castShadow=false;
+   if(i%2===0){const m2=box(m.material,6,2.6,2.5,px,3.9,pz,worldG);
+    m2.rotation.y=m.rotation.y;m2.castShadow=false}}
   for(let i=-2;i<=2;i++){cyl(MAT.dark,.28,11,i*11,5.5,-16.5,worldG)}
   const lampMat=new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb84a,emissiveIntensity:1.6});
   for(let i=-1;i<=1;i++){cyl(MAT.dark,.04,2.4,i*12,10,0,worldG);
    const lamp=new THREE.Mesh(GEO.cone,lampMat);lamp.scale.set(1.1,.8,1.1);lamp.position.set(i*12,8.6,0);worldG.add(lamp);
    const pl=new THREE.PointLight(0xffc37a,.55,26);pl.position.set(i*12,7.2,0);worldG.add(pl)}
  }else if(idx===1){
+  /* 沙漠廢墟：中央石板廣場、北面拱門斷牆、西牆、遠方台地、仙人掌與沙丘 */
+  const plaza=new THREE.Mesh(new THREE.CircleGeometry(3.7,40),
+   new THREE.MeshBasicMaterial({color:0x8a6a3e,transparent:true,opacity:.34,
+    depthWrite:false}));
+  plaza.rotation.x=-Math.PI/2;plaza.position.set(X(400),.03,Z(260));worldG.add(plaza);
+  ringMark(0x7a5a2e,.6,3.7,400,260);
+  mark(0x8a6a3e,.26,2.4,26,400,260);mark(0x8a6a3e,.26,40,2.4,400,260);
   const stone=new THREE.MeshStandardMaterial({color:0x9c7c4c,roughness:.95});
-  for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.2,rad=rng(28,42),h=rng(2.5,7);
-   cyl(stone,rng(.7,1.1),h,Math.cos(a)*rad,h/2,Math.sin(a)*rad*.72,worldG)}
+  [[-16,7,3.4],[-8.5,6,4.4],[8.5,6,4.0],[16,7,3.2]].forEach(s=>{
+   box(kindMats.ruin,s[1],s[2],.95,s[0],s[2]/2,-bz-2.3,worldG).castShadow=false;
+   box(kindMats.ruin,s[1]*.4,.6,.95,s[0]-s[1]*.22,s[2]+.3,-bz-2.3,worldG)
+    .castShadow=false});
+  [-3.6,3.6].forEach(dx=>
+   box(kindMats.ruin,1.15,4.6,1.15,dx,2.3,-bz-2.3,worldG).castShadow=false);
+  box(kindMats.ruin,8.6,.85,1.05,0,4.9,-bz-2.3,worldG).castShadow=false;
+  [[-8,3.8],[0,3.0],[8,4.2]].forEach(s=>
+   box(kindMats.ruin,.95,s[1],7.6,-bx-2.3,s[1]/2,s[0],worldG).castShadow=false);
+  for(let i=0;i<11;i++){
+   const r1=new THREE.Mesh(new THREE.DodecahedronGeometry(rng(.35,.8)),stone);
+   r1.position.set(bx+1.7,rng(.15,.35),-bz+2+i*2.4);r1.rotation.set(rng(0,3),rng(0,3),0);
+   worldG.add(r1);
+   const r2=new THREE.Mesh(new THREE.DodecahedronGeometry(rng(.35,.8)),stone);
+   r2.position.set(-bx+2+i*3.8,rng(.15,.35),bz+1.7);r2.rotation.set(rng(0,3),rng(0,3),0);
+   worldG.add(r2)}
+  const mesa=new THREE.MeshStandardMaterial({color:0xa87f4e,roughness:1});
+  const mesaTop=new THREE.MeshStandardMaterial({color:0xbd9663,roughness:1});
+  [[-27,-39,21,8],[1,-45,27,11],[29,-37,17,6.5]].forEach(s=>{
+   box(mesa,s[2],s[3],9,s[0],s[3]/2,s[1],worldG).castShadow=false;
+   box(mesaTop,s[2]*.82,1.1,7.6,s[0],s[3]+.55,s[1],worldG).castShadow=false});
+  const sunDisc=new THREE.Mesh(GEO.sph,new THREE.MeshBasicMaterial(
+   {color:0xfff0c0,fog:false,transparent:true,opacity:.92}));
+  sunDisc.scale.set(7,7,7);sunDisc.position.set(-40,27,-62);worldG.add(sunDisc);
+  const dune=new THREE.MeshStandardMaterial({color:0xc8a86e,roughness:1});
+  [[26,10,13],[30,-4,16],[-27,13,14],[12,20,18],[-14,21,15],[33,14,12]]
+   .forEach(s=>{
+    const d=sph(dune,s[2],1.7,s[2]*.55,s[0],-.5,s[1],worldG);
+    d.castShadow=false;d.receiveShadow=true});
+  const cactus=new THREE.MeshStandardMaterial({color:0x4a7a4a,roughness:.9});
+  [[24.5,-9],[25.5,4],[-24.8,7],[14,17.5],[-9,18],[23,-14],[-25,-11],[6,18.5]]
+   .forEach(pt=>{
+    const hh=rng(1.9,2.7);
+    cyl(cactus,.27,hh,pt[0],hh/2,pt[1],worldG).castShadow=false;
+    const side=Math.random()<.5?-1:1;
+    const arm=cyl(cactus,.15,.95,pt[0]+side*.52,hh*.72,pt[1],worldG);
+    arm.castShadow=false;
+    const join=cyl(cactus,.14,.55,pt[0]+side*.27,hh*.55,pt[1],worldG);
+    join.rotation.z=Math.PI/2;join.castShadow=false});
+  for(let i=0;i<10;i++){
+   const px=-24+i*5.3+rng(-1,1),h=rng(2.5,6.5);
+   cyl(stone,rng(.65,1.0),h,px,h/2,-20-rng(0,7),worldG).castShadow=false}
   for(let i=0;i<16;i++){const a=Math.random()*6.28,rad=rng(24,44);
    const r=new THREE.Mesh(new THREE.DodecahedronGeometry(rng(.6,1.8)),stone);
    r.position.set(Math.cos(a)*rad,rng(.2,.6),Math.sin(a)*rad*.72);r.rotation.set(rng(0,3),rng(0,3),0);
    r.castShadow=r.receiveShadow=true;worldG.add(r)}
  }else if(idx===2){
+  /* 冰原基地：藍色標線、北／西圍欄與瞭望塔、雪堤、雪山、探照燈與極光 */
+  mark(0x3a7ca8,.45,.18,20,400,260);mark(0x3a7ca8,.45,34,.18,400,262);
+  ringMark(0x3a7ca8,.55,2.6,400,262);
+  mark(0x3a7ca8,.6,6,.2,400,486);mark(0x3a7ca8,.6,.2,3.4,340,452);
+  mark(0x3a7ca8,.6,.2,3.4,460,452);
+  for(let i=0;i<=10;i++)
+   cyl(MAT.dark,.07,2.7,-bx+i*(2*bx/10),1.35,-bz-2.2,worldG).castShadow=false;
+  const fenceN=new THREE.Mesh(GEO.box,kindMats.fenceMesh);
+  fenceN.scale.set(2*bx,2.15,.06);fenceN.position.set(0,1.32,-bz-2.2);worldG.add(fenceN);
+  box(MAT.steel,2*bx,.08,.09,0,2.48,-bz-2.2,worldG).castShadow=false;
+  for(let i=0;i<=7;i++)
+   cyl(MAT.dark,.07,2.7,-bx-2.2,1.35,-bz+i*(2*bz/7),worldG).castShadow=false;
+  const fenceW=new THREE.Mesh(GEO.box,kindMats.fenceMesh);
+  fenceW.scale.set(.06,2.15,2*bz);fenceW.position.set(-bx-2.2,1.32,0);worldG.add(fenceW);
+  box(MAT.steel,.09,.08,2*bz,-bx-2.2,2.48,0,worldG).castShadow=false;
+  renderKindWall({x:-100,y:-100,w:120,h:120,kind:'tower'},kindMats);
+  renderKindWall({x:780,y:-100,w:120,h:120,kind:'tower'},kindMats);
+  for(let i=0;i<9;i++){
+   const b1=sph(kindMats.snow,3.4,1.0,1.7,bx+1.8,.05,-bz+2+i*3.1,worldG);
+   b1.castShadow=false;
+   const b2=sph(kindMats.snow,4.2,1.0,1.8,-bx+3+i*4.6,.05,bz+1.8,worldG);
+   b2.castShadow=false}
+  const mount=new THREE.MeshStandardMaterial({color:0x7d94a8,roughness:1});
+  [[-31,-41,17,15],[-8,-47,21,19],[16,-43,18,16],[35,-37,14,12]].forEach(s=>{
+   const c=new THREE.Mesh(GEO.cone,mount);
+   c.scale.set(s[2],s[3],s[2]*.8);c.position.set(s[0],s[3]/2,s[1]);worldG.add(c);
+   const cap=new THREE.Mesh(GEO.cone,kindMats.snow);
+   cap.scale.set(s[2]*.38,s[3]*.36,s[2]*.3);
+   cap.position.set(s[0],s[3]*.83,s[1]);worldG.add(cap)});
+  [[.06,20,-58,.15,0x53e0a8],[-.04,23.5,-63,.1,0x53c8e0],[.1,27,-68,.08,0x8a7fe0]]
+   .forEach(s=>{
+    const rib=new THREE.Mesh(new THREE.PlaneGeometry(76,3.2),
+     new THREE.MeshBasicMaterial({color:s[4],transparent:true,opacity:s[3],
+      side:THREE.DoubleSide,depthWrite:false,fog:false}));
+    rib.position.set(0,s[1],s[2]);rib.rotation.set(-.32,0,s[0]);
+    worldG.add(rib)});
+  const floodMat=new THREE.MeshStandardMaterial({color:0xd8ecff,
+   emissive:0xaaccee,emissiveIntensity:1.9});
+  [-1,1].forEach(s=>{
+   const px=s*(bx+1.1),pz=-bz+1.6;
+   cyl(MAT.dark,.09,6.2,px,3.1,pz,worldG).castShadow=false;
+   box(floodMat,.95,.55,.3,px,6.35,pz,worldG).castShadow=false;
+   const pl=new THREE.PointLight(0xcfe6ff,.5,32);
+   pl.position.set(px,6,pz+1);worldG.add(pl)});
   const ice=new THREE.MeshPhysicalMaterial({color:0xbfe4f2,roughness:.15,transparent:true,opacity:.82});
-  for(let i=0;i<18;i++){const a=Math.random()*6.28,rad=rng(24,44),h=rng(1.6,5);
+  for(let i=0;i<18;i++){
+   const a=Math.PI*.82+Math.random()*Math.PI*1.36,rad=rng(24,44),h=rng(1.6,5);
    const c=new THREE.Mesh(GEO.cone,ice);c.scale.set(rng(.8,1.6),h,rng(.8,1.6));
    c.position.set(Math.cos(a)*rad,h/2,Math.sin(a)*rad*.72);c.rotation.z=rng(-.18,.18);c.castShadow=true;worldG.add(c)}
   const pine=new THREE.MeshStandardMaterial({color:0x2c4a3a,roughness:.9});
-  for(let i=0;i<12;i++){const a=i/12*Math.PI*2,rad=rng(30,42),px=Math.cos(a)*rad,pz=Math.sin(a)*rad*.72;
+  for(let i=0;i<14;i++){
+   const a=Math.PI*.85+i*(Math.PI*1.3/13),rad=rng(30,42),
+    px=Math.cos(a)*rad,pz=Math.sin(a)*rad*.72;
    cyl(MAT.pants,.22,1.4,px,.7,pz,worldG);
-   [2.6,1.9,1.2].forEach((s,j)=>{const c=new THREE.Mesh(GEO.cone,pine);c.scale.set(s,2.2,s);c.position.set(px,2+j*1.25,pz);c.castShadow=true;worldG.add(c)})}
- }else{
-  /* 末日都市佈景：遠方天際線剪影、路燈、瓦礫、燃燒桶、停機坪標記 */
+   [2.6,1.9,1.2].forEach((s,j)=>{const c=new THREE.Mesh(GEO.cone,pine);c.scale.set(s,2.2,s);c.position.set(px,2+j*1.25,pz);c.castShadow=true;worldG.add(c)});
+   const cap=new THREE.Mesh(GEO.cone,kindMats.snow);
+   cap.scale.set(.85,.8,.85);cap.position.set(px,4.95,pz);worldG.add(cap)}
+ }else if(idx===3){
+  /* 末日都市佈景：遠方天際線剪影、路燈、瓦礫、燃燒桶 */
   let seed=4242;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   const sil=new THREE.MeshStandardMaterial({color:0x2e2a28,roughness:1});
   const skyline=(px,pz)=>{const hh=13+rnd()*19;
@@ -876,7 +1861,68 @@ function buildWorld(){
    const fire=new THREE.Mesh(GEO.cone,new THREE.MeshStandardMaterial(
     {color:0xff8a3a,emissive:0xff6a1a,emissiveIntensity:2.2}));
    fire.scale.set(.62,1.05,.62);fire.position.set(px,1.5,pz);worldG.add(fire)});
-  const pad=ZONES[3],px=X(pad.x),pz=Z(pad.y);
+ }else if(idx===4){
+  /* 荒野佈景：遠山、松林、草叢、營地帳篷與營火、跨河木橋 */
+  let seed=777;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const mount=new THREE.MeshStandardMaterial({color:0x5d7268,roughness:1});
+  for(let px=-bx-16;px<=bx+16;px+=17){
+   const h1=14+rnd()*16,c1=new THREE.Mesh(GEO.cone,mount);
+   c1.scale.set(20+rnd()*12,h1,16);c1.position.set(px,h1/2,-bz-26-rnd()*14);worldG.add(c1);
+   const h2=14+rnd()*16,c2=new THREE.Mesh(GEO.cone,mount);
+   c2.scale.set(20+rnd()*12,h2,16);c2.position.set(px+rnd()*6,h2/2,bz+26+rnd()*14);worldG.add(c2)}
+  for(let i=0;i<46;i++){
+   const a=rnd()*6.28,rad=1.12+rnd()*.35;
+   const px=Math.cos(a)*bx*rad,pz=Math.sin(a)*bz*rad;
+   cyl(kindMats.trunk,.18,1.6,px,.8,pz,worldG).castShadow=false;
+   [2.6,1.9,1.2].forEach((sc2,j)=>{
+    const c=new THREE.Mesh(GEO.cone,kindMats.pine);c.scale.set(sc2,2.3,sc2);
+    c.position.set(px,2.3+j*1.25,pz);worldG.add(c)})}
+  const grass=new THREE.MeshStandardMaterial({color:0x6d8148,roughness:.95});
+  for(let i=0,placed=0;i<140&&placed<55;i++){
+   const rx=rnd()*W,ry=rnd()*H;
+   if(hitWall(rx,ry,16))continue;
+   const c=new THREE.Mesh(GEO.cone,grass);
+   c.scale.set(.55+rnd()*.5,.8+rnd()*.7,.55+rnd()*.5);
+   c.position.set(X(rx),.4,Z(ry));worldG.add(c);placed++}
+  /* 營地（目標 1）：帳篷＋營火 */
+  const camp=CHAPTERS[1].zones[0],cpx=X(camp.x),cpz=Z(camp.y);
+  const tent=new THREE.Mesh(new THREE.ConeGeometry(.5,1,4),
+   new THREE.MeshStandardMaterial({color:0xc96a2e,roughness:.85}));
+  tent.scale.set(4.6,2.4,4.6);tent.rotation.y=Math.PI/4;
+  tent.position.set(cpx-3.4,1.2,cpz-2.6);tent.castShadow=true;worldG.add(tent);
+  cyl(MAT.wood,.5,.5,cpx+1.8,.25,cpz+1.6,worldG).castShadow=false;
+  const fire=new THREE.Mesh(GEO.cone,new THREE.MeshStandardMaterial(
+   {color:0xff8a3a,emissive:0xff6a1a,emissiveIntensity:2.2}));
+  fire.scale.set(.8,1.3,.8);fire.position.set(cpx+1.8,1.05,cpz+1.6);worldG.add(fire);
+  /* 跨河木橋（目標 2）：橋面＋欄杆，長邊東西向橫跨南北向河流 */
+  const br=CHAPTERS[1].zones[1],bpx=X(br.x),bpz=Z(br.y);
+  box(matsWood(),11.4,.22,6.4,bpx,.32,bpz,worldG).castShadow=false;
+  [-3,3].forEach(off=>{
+   box(MAT.wood,11.4,.14,.16,bpx,1.15,bpz+off,worldG).castShadow=false;
+   for(let i=-2;i<=2;i++)cyl(MAT.wood,.07,1.1,bpx+i*2.6,.75,bpz+off,worldG).castShadow=false});
+ }else if(idx===5){
+  /* 監獄佈景：外圍高牆、探照燈桿、操場籃球架、牆外瞭望塔 */
+  const wallMat=kindMats.concrete;
+  [[0,-bz-2.2,W/20+6,1.1],[0,bz+2.2,W/20+6,1.1],
+   [-bx-2.2,0,1.1,H/20+6],[bx+2.2,0,1.1,H/20+6]].forEach(w2=>{
+   const m=box(wallMat,w2[2],3.6,w2[3],w2[0],1.8,w2[1],worldG);m.castShadow=false});
+  renderKindWall({x:-150,y:-150,w:120,h:120,kind:'tower'},kindMats);
+  renderKindWall({x:W+30,y:-150,w:120,h:120,kind:'tower'},kindMats);
+  const lampMat=new THREE.MeshStandardMaterial({color:0xd8ecff,emissive:0xaaccee,emissiveIntensity:1.7});
+  [[710,400],[1310,880],[340,900],[1690,900]].forEach(pt=>{
+   const px=X(pt[0]),pz=Z(pt[1]);
+   cyl(MAT.dark,.09,6.2,px,3.1,pz,worldG).castShadow=false;
+   sph(lampMat,.4,.34,.4,px,6.3,pz,worldG).castShadow=false});
+  const yard=CHAPTERS[2].zones[0],ypx=X(yard.x),ypz=Z(yard.y);
+  cyl(MAT.steel,.07,3.4,ypx+4.4,1.7,ypz-3,worldG).castShadow=false;
+  box(new THREE.MeshStandardMaterial({color:0xe8e4da,roughness:.7}),
+   1.5,1.0,.08,ypx+4.4,3.5,ypz-3,worldG).castShadow=false;
+  const hoop=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,20),
+   new THREE.MeshStandardMaterial({color:0xe0522e,roughness:.5}));
+  hoop.rotation.x=Math.PI/2;hoop.position.set(ypx+4.4,3.05,ypz-2.55);worldG.add(hoop);
+ }else if(idx===6){
+  /* 軍事基地佈景：停機坪、天線塔、雷達、探照燈、遠方機庫 */
+  const pad=finalPad(),px=X(pad.x),pz=Z(pad.y);
   const disc=new THREE.Mesh(new THREE.CircleGeometry(4.6,36),
    new THREE.MeshStandardMaterial({color:0x2c2e30,roughness:.9}));
   disc.rotation.x=-Math.PI/2;disc.position.set(px,.04,pz);disc.receiveShadow=true;worldG.add(disc);
@@ -887,8 +1933,31 @@ function buildWorld(){
   [[-1.05,0,.42,2.9],[1.05,0,.42,2.9],[0,0,1.7,.42]].forEach(b=>{
    const m=new THREE.Mesh(GEO.box,hMat);m.scale.set(b[2],.03,b[3]);
    m.position.set(px+b[0],.07,pz+b[1]);worldG.add(m)});
+  const cmd=CHAPTERS[3].zones[1],cpx=X(cmd.x),cpz=Z(cmd.y);
+  cyl(MAT.steel,.14,13,cpx+7,6.5,cpz-6,worldG).castShadow=false;
+  [9.5,11.5].forEach(h2=>box(MAT.steel,2.6,.09,.09,cpx+7,h2,cpz-6,worldG).castShadow=false);
+  const dish=new THREE.Mesh(new THREE.SphereGeometry(1.9,18,10,0,Math.PI*2,0,Math.PI/2.6),
+   new THREE.MeshStandardMaterial({color:0xd8dee2,roughness:.4,metalness:.4,side:THREE.DoubleSide}));
+  dish.position.set(cpx-7.5,3.1,cpz-6);dish.rotation.x=Math.PI/2.6;worldG.add(dish);
+  cyl(MAT.dark,.3,2.4,cpx-7.5,1.2,cpz-6,worldG).castShadow=false;
+  [-4.5,0,4.5].forEach(off=>{
+   cyl(MAT.steel,.06,5.4,cpx+off,2.7,cpz+5.4,worldG).castShadow=false;
+   box(new THREE.MeshStandardMaterial({color:0xe0522e,roughness:.8}),
+    1.5,.85,.05,cpx+off+.78,4.9,cpz+5.4,worldG).castShadow=false});
+  const lampMat=new THREE.MeshStandardMaterial({color:0xfff2cc,emissive:0xffdf9a,emissiveIntensity:1.7});
+  [[720,560],[2050,560],[720,1280],[2050,1280]].forEach(pt=>{
+   const lx=X(pt[0]),lz=Z(pt[1]);
+   cyl(MAT.dark,.09,6.4,lx,3.2,lz,worldG).castShadow=false;
+   sph(lampMat,.42,.36,.42,lx,6.5,lz,worldG).castShadow=false});
+  let seed=99;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const sil=new THREE.MeshStandardMaterial({color:0x4e5a66,roughness:1});
+  for(let px2=-bx-14;px2<=bx+14;px2+=19){
+   const hh=8+rnd()*9;
+   box(sil,13+rnd()*7,hh,10,px2,hh/2,-bz-22-rnd()*12,worldG).castShadow=false;
+   box(sil,13+rnd()*7,hh,10,px2+rnd()*5,hh/2,bz+22+rnd()*12,worldG).castShadow=false}
  }
 }
+function matsWood(){return MAT.wood}
 /* 每種角色的外觀設定：體型、頭部造型、點綴色、護目鏡光色 */
 const LOOK={
  player:   {accent:0xff8c3a,lens:0x7fd4ff,helm:'helmet',pack:true, bulk:1,   scale:1},
@@ -898,7 +1967,19 @@ const LOOK={
  sniper:   {accent:0xaaffdd,lens:0xff3344,helm:'hood',  pack:true, bulk:.9,  scale:1.02},
  bomber:   {accent:0xff5533,lens:0xffcc33,helm:'cap',   pack:false,bulk:1.12,scale:1.03},
  shield:   {accent:0xe0522e,lens:0xff5544,helm:'heavy', pack:true, bulk:1.22,scale:1.08},
- grenadier:{accent:0xc6ff7a,lens:0xff5544,helm:'cap',   pack:true, bulk:1.05,scale:1}};
+ grenadier:{accent:0xc6ff7a,lens:0xff5544,helm:'cap',   pack:true, bulk:1.05,scale:1},
+ poacher:  {accent:0xd9a21b,lens:0xff5544,helm:'cap',   pack:true, bulk:1.08,scale:1.02},
+ hunter:   {accent:0xaaffdd,lens:0xff3344,helm:'hood',  pack:true, bulk:.92, scale:1.02},
+ guard:    {accent:0xffd35a,lens:0xbfd8ff,helm:'cap',   pack:false,bulk:1.05,scale:1.03},
+ guardPistol:{accent:0xffd35a,lens:0xbfd8ff,helm:'cap', pack:false,bulk:1,   scale:1},
+ riot:     {accent:0x53e0c8,lens:0xbfd8ff,helm:'heavy', pack:true, bulk:1.25,scale:1.09},
+ guardSniper:{accent:0xffd35a,lens:0xff3344,helm:'cap', pack:true, bulk:.92, scale:1.02},
+ soldier:  {accent:0xc6ff7a,lens:0xff5544,helm:'helmet',pack:true, bulk:1.05,scale:1.03},
+ specops:  {accent:0x53e0c8,lens:0x53e0c8,helm:'beanie',pack:true, bulk:.95, scale:1},
+ survivor: {accent:0x53e08a,lens:0x7fd4ff,helm:'cap',   pack:true, bulk:1,   scale:1},
+ hunterAlly:{accent:0xffb84a,lens:0x7fd4ff,helm:'cap',  pack:true, bulk:1.08,scale:1.02},
+ prisoner: {accent:0xffffff,lens:0x7fd4ff,helm:'beanie',pack:false,bulk:1.05,scale:1.02},
+ army:     {accent:0x53e08a,lens:0x7fd4ff,helm:'helmet',pack:true, bulk:1.08,scale:1.04}};
 function makeSoldier(col,kind){
  kind=kind||'rifle';
  const L=LOOK[kind]||LOOK.rifle,bulk=L.bulk;
@@ -997,7 +2078,21 @@ function setGun(model,key){
  if(model.gunMesh){model.gunG.remove(model.gunMesh);model.gunMesh=null}
  const w=WP[key]||{gl:.85},g=new THREE.Group(),gl=w.gl;
  const part=(mat,sx,sy,sz,x,y,z)=>box(mat,sx,sy,sz,x,y,z,g);
- if(key==='knife'){
+ if(key==='crowbar'){
+  const bar=cyl(MAT.steel,.045,.92,.46,0,0,g);bar.rotation.z=Math.PI/2;
+  const grip=cyl(new THREE.MeshStandardMaterial({color:0xc23b2a,roughness:.6}),.06,.34,.14,0,0,g);
+  grip.rotation.z=Math.PI/2;
+  const claw=part(MAT.steel,.30,.07,.07,.98,.10,0);claw.rotation.z=.7;
+  const tip2=part(MAT.steel,.22,.06,.06,1.06,.24,0);tip2.rotation.z=1.25;
+ }else if(key==='axe'){
+  const handle=cyl(MAT.wood,.05,.95,.44,0,0,g);handle.rotation.z=Math.PI/2;
+  part(MAT.steel,.20,.34,.07,.84,.08,0);
+  const blade=part(MAT.blade,.30,.46,.045,.98,.10,0);blade.rotation.z=-.18;
+ }else if(key==='baton'){
+  const stick=cyl(MAT.dark,.05,.62,.44,0,0,g);stick.rotation.z=Math.PI/2;
+  part(MAT.dark,.07,.20,.07,.16,-.08,0);
+  sph(MAT.steel,.11,.11,.11,.76,0,0,g);
+ }else if(key==='knife'){
   part(MAT.dark,.24,.08,.08,.08,0,0);
   part(MAT.steel,.05,.20,.05,.22,0,0);
   const b=part(MAT.blade,.58,.15,.03,.52,.02,0);b.rotation.z=.05;
@@ -1054,7 +2149,67 @@ function setGun(model,key){
  }
  model.gunG.add(g);model.gunMesh=g;
 }
+/* 野狼：四足模型，介面與士兵模型相同（legs 兩組、body、headG、血條） */
+function makeWolfModel(){
+ const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+ const fur=new THREE.MeshStandardMaterial({color:0x6a6f75,roughness:.92});
+ const furDark=new THREE.MeshStandardMaterial({color:0x494e54,roughness:.95});
+ const belly=new THREE.MeshStandardMaterial({color:0x9aa0a4,roughness:.95});
+ const torso=sph(fur,1.65,.78,.72,0,.82,0,body);
+ sph(belly,1.3,.55,.6,-.05,.66,0,body).castShadow=false;
+ sph(furDark,.8,.5,.66,.28,1.12,0,body).castShadow=false; /* 背部鬃毛 */
+ const headG=new THREE.Group();headG.position.set(.85,1.02,0);body.add(headG);
+ sph(fur,.62,.55,.55,0,0,0,headG);
+ const snout=box(belly,.52,.30,.34,.42,-.10,0,headG);
+ box(MAT.dark,.14,.16,.20,.68,-.06,0,headG).castShadow=false; /* 鼻子 */
+ const eyeM=new THREE.MeshStandardMaterial({color:0xffcc33,emissive:0xffaa00,emissiveIntensity:1.8});
+ [-1,1].forEach(sd=>{
+  sph(eyeM,.11,.11,.11,.24,.12,sd*.20,headG).castShadow=false;
+  const ear=new THREE.Mesh(GEO.cone,furDark);ear.scale.set(.22,.42,.22);
+  ear.position.set(-.12,.38,sd*.20);ear.rotation.x=sd*.25;headG.add(ear);
+  const fang=new THREE.Mesh(GEO.cone,MAT.blade);fang.scale.set(.07,.2,.07);
+  fang.rotation.z=Math.PI;fang.position.set(.58,-.30,sd*.12);headG.add(fang)});
+ const tail=cyl(furDark,.09,.85,-.95,.95,0,body);tail.rotation.z=1.05;
+ const legs=[];
+ [.48,-.52].forEach(x=>{
+  const hip=new THREE.Group();hip.position.set(x,.72,0);g.add(hip);
+  [-.20,.20].forEach(z=>{
+   box(fur,.20,.62,.20,0,-.30,z,hip);
+   box(furDark,.30,.14,.22,.05,-.64,z,hip)});
+  const knee=new THREE.Group();knee.position.set(0,-.4,0);hip.add(knee);
+  legs.push({hip:hip,knee:knee})});
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.75,20),
+  new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.3,depthWrite:false}));
+ shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;g.add(shadow);
+ const bg=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.15),new THREE.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.65,depthWrite:false}));
+ const fg=new THREE.Mesh(new THREE.PlaneGeometry(1,.1),new THREE.MeshBasicMaterial({color:0xff5544,depthWrite:false}));
+ bg.position.y=1.85;fg.position.y=1.85;fg.position.z=.01;
+ g.add(bg);g.add(fg);
+ return {g:g,body:body,headG:headG,legs:legs,gunG:new THREE.Group(),
+  flashMats:[fur,furDark],walk:Math.random()*6,t:Math.random()*6,
+  gunMesh:null,core:null,hpBg:bg,hpFg:fg};
+}
+/* 我軍同伴：依關卡換裝（倖存者／獵人／囚犯／士兵），腳下藍圈、綠色血條 */
+const ALLY_DEF={
+ survivor:{col:0x2e7d6b,gun:'pistol',cd:46,range:400,sp:3.5},
+ hunterAlly:{col:0x6b5233,gun:'shotgun',cd:64,range:330,sp:3.5,pel:3},
+ prisoner:{col:0xd96c26,gun:'crowbar',cd:48,range:0,sp:3.9,melee:true},
+ army:{col:0x4a5d3a,gun:'ar',cd:34,range:440,sp:3.6}};
+function makeAllyModel(kind){
+ const d=ALLY_DEF[kind];
+ const m=makeSoldier(d.col,kind);
+ setGun(m,d.gun);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.62,.8,28),
+  new THREE.MeshBasicMaterial({color:0x53b8e0,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));
+ ring.rotation.x=-Math.PI/2;ring.position.y=.04;m.g.add(ring);
+ const bg=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.15),new THREE.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.65,depthWrite:false}));
+ const fg=new THREE.Mesh(new THREE.PlaneGeometry(1,.1),new THREE.MeshBasicMaterial({color:0x53e08a,depthWrite:false}));
+ bg.position.y=2.55;fg.position.y=2.55;fg.position.z=.01;
+ m.g.add(bg);m.g.add(fg);m.hpBg=bg;m.hpFg=fg;
+ return m;
+}
 function makeEnemyModel(t){
+ if(t==='wolf')return makeWolfModel();
  const m=makeSoldier(ET[t].col,t);
  if(t==='bomber'){
   /* 炸藥背心：四根雷管＋中央閃爍核心，背後燃料筒 */
@@ -1066,7 +2221,10 @@ function makeEnemyModel(t){
    .34,.34,.34,.50,1.40,0,m.body);
   m.core=core;
   const tank=cyl(MAT.steel,.20,.72,-.44,1.42,0,m.body);tank.rotation.z=.12;
- }else setGun(m,t==='rifle'||t==='shield'?'ar':t==='grenadier'?'launcher':t);
+ }else setGun(m,t==='rifle'||t==='shield'||t==='soldier'?'ar':
+  t==='grenadier'?'launcher':t==='guard'||t==='riot'?'baton':
+  t==='guardPistol'?'pistol':t==='poacher'?'shotgun':
+  t==='hunter'||t==='guardSniper'?'sniper':t==='specops'?'smg':t);
  if(t==='grenadier'){
   /* 胸前斜掛一排手榴彈，背後迫擊砲管 */
   for(let i=0;i<5;i++){
@@ -1075,11 +2233,11 @@ function makeEnemyModel(t){
    cyl(MAT.steel,.035,.09,.42,y+.13,z,m.body).castShadow=false;
   }
   const mortar=cyl(MAT.dark,.11,.95,-.48,1.62,.22,m.body);mortar.rotation.z=.5;
- }else if(t==='shotgun'){
+ }else if(t==='shotgun'||t==='poacher'){
   /* 胸前散彈帶 */
   for(let i=0;i<5;i++)
    cyl(new THREE.MeshStandardMaterial({color:0xc23b2a,roughness:.5}),.04,.15,.40,1.55,-.24+i*.12,m.body).castShadow=false;
- }else if(t==='shield'){
+ }else if(t==='shield'||t==='riot'){
   /* 大盾：主板、觀察窗、紅色直紋、上下緣條、兩側折翼 */
   const plate=new THREE.MeshStandardMaterial({color:0x8fa8ba,roughness:.32,metalness:.7});
   box(plate,.10,1.58,1.18,.74,.98,0,m.body);
@@ -1119,7 +2277,7 @@ function makePackModel(t){
 function makeCar(wl){
  const g=new THREE.Group();
  const cols=[0x7a3b2a,0x33566b,0x6b5a2e,0x4a5d3a,0x5a4a5e];
- const paint=new THREE.MeshStandardMaterial({color:cols[wl.c||0],roughness:.62,metalness:.35});
+ const paint=new THREE.MeshStandardMaterial({color:wl.mil?0x4a5d3a:cols[wl.c||0],roughness:.62,metalness:.35});
  const glass=new THREE.MeshStandardMaterial({color:0x141a20,roughness:.25,metalness:.4});
  box(paint,3.15,.55,1.45,0,.58,0,g);
  box(paint,.7,.34,1.4,1.35,.82,0,g);
@@ -1130,6 +2288,7 @@ function makeCar(wl){
  box(new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb84a,emissiveIntensity:.7}),
   .06,.16,.3,1.6,.62,.45,g).castShadow=false;
  g.position.set(X(wl.x+wl.w/2),0,Z(wl.y+wl.h/2));
+ if(wl.mil)g.scale.setScalar(1.3);
  if(wl.h>wl.w)g.rotation.y=Math.PI/2;
  g.traverse(o=>{o.castShadow=false});
  return g;
@@ -1151,9 +2310,10 @@ function makeBeacon(){
 }
 function setBeacon(){
  if(!story||!story.beacon)return;
- const z=ZONES[story.zone],b=story.beacon;
+ const z=curZone(),b=story.beacon;
  b.g.position.set(X(z.x),0,Z(z.y));
- const col=story.zone>=3?0x53e0c8:0xffb84a;
+ const last=story.ch===3&&story.zone>=curChapter().zones.length-1;
+ const col=last?0x53e0c8:0xffb84a;
  b.mat.color.set(col);b.ringMat.color.set(col);b.light.color.set(col);
 }
 /* 補給站：攤位＋綠色招牌＋光柱，走進去就開商店 */
@@ -1232,7 +2392,8 @@ const viewLight=new THREE.PointLight(0xfff2dd,.55,2.6);
 viewLight.position.set(.15,.35,-.25);viewG.add(viewLight);
 const viewYaw=new THREE.Group();viewYaw.rotation.y=Math.PI/2;viewPos.add(viewYaw);
 const viewModel={gunG:viewYaw,gunMesh:null};
-limb(new THREE.MeshStandardMaterial({color:0x3d6f8e,roughness:.72}),.062,.16,-.40,.50,.05,-.17,.19,viewPos);
+const sleeveMat=new THREE.MeshStandardMaterial({color:0x3d6f8e,roughness:.72});
+limb(sleeveMat,.062,.16,-.40,.50,.05,-.17,.19,viewPos);
 limb(MAT.skin,.05,.05,-.17,.19,0,-.04,.02,viewPos);
 sph(MAT.glove,.17,.17,.17,0,-.04,0,viewPos);
 const viewFlash=new THREE.Mesh(GEO.cone,new THREE.MeshBasicMaterial({color:0xffd35a,transparent:true,opacity:.95}));
@@ -1272,6 +2433,7 @@ function burst(x,y,c,n){tmpCol.set(c);for(let i=0;i<n;i++){const j=partIdx;partI
  partGeo.attributes.color.needsUpdate=true}
 function clearEntities(){
  enemies.forEach(e=>scene.remove(e.m.g));tur.forEach(u=>scene.remove(u.m.g));
+ allies.forEach(u=>scene.remove(u.m.g));allies=[];
  packs.forEach(k=>scene.remove(k.m));bullets.concat(eb).forEach(b=>scene.remove(b.mesh));
  gren.concat(eg).forEach(g=>{scene.remove(g.mesh);if(g.ring)scene.remove(g.ring)});
  enemies=[];tur=[];packs=[];bullets=[];eb=[];gren=[];eg=[];
@@ -1282,26 +2444,151 @@ function init(){
  P={x:400,y:410,r:12,hp:100,money:0,rel:0,rt:70,cd:0,a:-Math.PI/2,cur:'pistol',w:{pistol:{mag:12,res:DF[diff].res},knife:{mag:1,res:0}},sk:{owned:[],cur:null,cd:0},inv:0,dash:0,tur:0,sw:0,mh:[],dd:{x:0,y:-1},moving:false};
  wave=1;kills=0;flash=0;shake=0;dmgFlash=0;playerM.g.visible=true;
  if(mode===2){
-  /* 故事模式：末日大都市、只有第一人稱、依序到達目標區 */
-  setWorld(2000,1520);sc=SC[3];walls=sc.walls;buildWorld();setPlayerGun('pistol');
-  P.x=400;P.y=1140;P.a=-Math.PI/2;mx=P.x;my=P.y-280;
-  fps=true;camBlend=1;fpsYaw=P.a;fpsPitch=0;spawnLeft=0;
-  story={zone:0,phase:'go',time:0,shopT:1500,shop:null,spawnT:260,t:0,heli:null,beacon:makeBeacon()};
-  setBeacon();$('storyUI').classList.add('on');
-  for(let i=0;i<3;i++)spawnStoryEnemy();
-  waveLabel();updateStoryUI();
+  /* 故事模式四關：都市→荒野→監獄→軍事基地，一開始是第三人稱，可切換第一人稱 */
+  fps=false;camBlend=0;spawnLeft=0;
+  story={ch:0,zone:0,arrivals:0,phase:'go',time:0,shopT:1500,shop:null,spawnT:260,t:0,heli:null,beacon:makeBeacon()};
+  setupChapter(0,true);
+  $('storyUI').classList.add('on');
  }else{
   $('storyUI').classList.remove('on');
+  KO[4]='knife';playerM.cloth.color.set(0x3d6f8e);sleeveMat.color.set(0x3d6f8e);
   setWorld(800,520);fps=false;camBlend=0;mx=W/2;my=100;
   sc=SC[0];walls=sc.walls;buildWorld();setPlayerGun('pistol');
   fpsYaw=P.a;fpsPitch=0;startWave();
  }
  camT.set(X(P.x),0,Z(P.y));syncHUD();applyView();
 }
+/* 每關的專屬裝備：荒野獵槍＋斧頭、監獄只剩撬棍、軍事基地突擊步槍 */
+function storyLoadout(ch){
+ if(ch===0){KO[4]='knife';P.w.knife={mag:1,res:0};P.cur='pistol'}
+ else if(ch===1){KO[4]='axe';delete P.w.knife;P.w.axe={mag:1,res:0};
+  if(!P.w.shotgun)P.w.shotgun={mag:6,res:24};else P.w.shotgun.res+=12;
+  if(P.cur==='pistol'||WP[P.cur].melee)P.cur='shotgun'}
+ else if(ch===2){KO[4]='crowbar';P.w={crowbar:{mag:1,res:0}};
+  P.cur='crowbar';P.last=null;P.auto=false;P.tur=0}
+ else{KO[4]='knife';delete P.w.crowbar;delete P.w.axe;P.w.knife={mag:1,res:0};
+  if(!P.w.pistol)P.w.pistol={mag:12,res:36};
+  if(!P.w.ar)P.w.ar={mag:24,res:48};else P.w.ar.res+=24;
+  P.cur='ar';P.tur+=1}
+ P.rel=0;setPlayerGun(P.cur);
+}
+function setupChapter(ch,first){
+ const C=CHAPTERS[ch];
+ enemies.forEach(e=>scene.remove(e.m.g));enemies=[];
+ tur.forEach(u=>scene.remove(u.m.g));tur=[];
+ packs.forEach(k=>scene.remove(k.m));packs=[];
+ bullets.concat(eb).forEach(b=>scene.remove(b.mesh));bullets=[];eb=[];
+ gren.concat(eg).forEach(g=>{scene.remove(g.mesh);if(g.ring)scene.remove(g.ring)});
+ gren=[];eg=[];
+ if(story.shop){scene.remove(story.shop.g);story.shop=null}
+ story.ch=ch;story.zone=0;story.phase='go';story.t=0;story.heli=null;
+ story.shopT=first?1500:1100;story.spawnT=240;
+ setWorld(C.W,C.H);sc=SC[C.sc];walls=sc.walls;buildWorld();
+ P.x=C.start.x;P.y=C.start.y;P.a=C.start.a;fpsYaw=P.a;fpsPitch=0;
+ mx=P.x+Math.cos(P.a)*280;my=P.y+Math.sin(P.a)*280;
+ playerM.cloth.color.set(C.pcol);sleeveMat.color.set(C.pcol);
+ storyLoadout(ch);
+ allies.forEach(u=>scene.remove(u.m.g));allies=[];
+ for(let i=0;i<C.allies;i++)spawnAlly(C.allyKind,i);
+ setBeacon();waveLabel();updateStoryUI();
+ camT.set(X(P.x),0,Z(P.y));
+ const n=Math.min(7,3+ch+Math.floor(story.arrivals/3));
+ for(let i=0;i<n;i++)spawnStoryEnemy();
+ if(!first)banner(t('chapterNames')[ch],t('chapterSubs')[ch]);
+ syncHUD();
+}
+/* 我軍同伴：跟隨玩家、自動攻擊敵人；倒下後在下次到達目標時增援補上 */
+const ALLY_OFF=[[-75,-55],[-75,55],[-125,0],[-45,-105],[-45,105]];
+function spawnAlly(kind,slot){
+ const off=ALLY_OFF[slot%ALLY_OFF.length];
+ const ca=Math.cos(P.a),sa=Math.sin(P.a);
+ let x=P.x+ca*off[0]-sa*off[1],y=P.y+sa*off[0]+ca*off[1];
+ for(let i=0;i<16&&(x<30||x>W-30||y<30||y>H-30||hitWall(x,y,14));i++){
+  const a=Math.random()*6.28,d=50+Math.random()*70;
+  x=P.x+Math.cos(a)*d;y=P.y+Math.sin(a)*d}
+ x=Math.max(20,Math.min(W-20,x));y=Math.max(20,Math.min(H-20,y));
+ const hp=kind==='army'?95:kind==='prisoner'?85:75;
+ const m=makeAllyModel(kind);scene.add(m.g);
+ allies.push({x:x,y:y,r:12,hp:hp,maxhp:hp,a:P.a,cd:25+Math.random()*30,
+  kind:kind,slot:slot,m:m,px:x,py:y,hit:0,
+  path:null,pathT:0,pathTg:null,pathTx:0,pathTy:0});
+}
+function damageTarget(tg,d){
+ if(tg===P){if(P.inv<=0)hurt(d);return}
+ tg.hp-=d;tg.hit=5;burst(tg.x,tg.y,'#7fd4ff',6);
+}
+function allyTick(){
+ for(const u of allies){
+  u.px=u.x;u.py=u.y;
+  if(u.hit>0)u.hit--;
+  if(u.cd>0)u.cd--;
+  const d=ALLY_DEF[u.kind];
+  /* 落後太遠（卡牆）就趕回玩家身邊，避免同伴走失 */
+  if(Math.hypot(u.x-P.x,u.y-P.y)>780){
+   const off=ALLY_OFF[u.slot%ALLY_OFF.length];
+   const nx=P.x+off[0],ny=P.y+off[1];
+   if(!hitWall(nx,ny,14)){u.x=nx;u.y=ny;u.path=null}}
+  let foe=null,bd=500;
+  for(const e of enemies){const dd=Math.hypot(e.x-u.x,e.y-u.y);
+   if(dd<bd&&los(u.x,u.y,e.x,e.y)){bd=dd;foe=e}}
+  const off=ALLY_OFF[u.slot%ALLY_OFF.length];
+  const ca=Math.cos(P.a),sa=Math.sin(P.a);
+  let gx=P.x+ca*off[0]-sa*off[1],gy=P.y+sa*off[0]+ca*off[1];
+  if(foe&&d.melee){gx=foe.x;gy=foe.y}
+  else if(foe&&bd<165){gx=u.x+(u.x-foe.x);gy=u.y+(u.y-foe.y)}
+  const gd=Math.hypot(gx-u.x,gy-u.y);
+  const stopAt=foe&&d.melee?36:26;
+  if(gd>stopAt){
+   let tx=gx,ty=gy;
+   if(!segClear(u.x,u.y,gx,gy,u.r)){
+    if(u.pathTg!==undefined&&(--u.pathT<=0||Math.hypot(gx-u.pathTx,gy-u.pathTy)>90)){
+     u.path=findPath(u,gx,gy);u.pathT=50+Math.random()*40;
+     u.pathTx=gx;u.pathTy=gy}
+    if(u.path&&u.path.length){
+     while(u.path.length>1&&segClear(u.x,u.y,u.path[1].x,u.path[1].y,u.r))u.path.shift();
+     tx=u.path[0].x;ty=u.path[0].y}
+   }else u.path=null;
+   const a=Math.atan2(ty-u.y,tx-u.x);
+   move(u,Math.cos(a)*d.sp,Math.sin(a)*d.sp);
+   if(!foe)u.a=a;
+  }
+  /* 與玩家和其他同伴保持距離 */
+  for(const o of [P].concat(allies)){
+   if(o===u)continue;
+   const ox=u.x-o.x,oy=u.y-o.y,od=Math.hypot(ox,oy);
+   if(od>0&&od<32)move(u,ox/od*1.6,oy/od*1.6)}
+  if(foe){
+   u.a=Math.atan2(foe.y-u.y,foe.x-u.x);
+   if(d.melee){
+    if(bd<52&&u.cd<=0){u.cd=d.cd;foe.hp-=1.7;foe.hit=6;
+     burst(foe.x,foe.y,'#c4452d',7);
+     move(foe,Math.cos(u.a)*13,Math.sin(u.a)*13);
+     snd(700,300,.1,'sine',.03)}
+   }else if(bd<d.range&&u.cd<=0){
+    u.cd=d.cd+Math.random()*22;
+    const pel=d.pel||1;
+    for(let i=0;i<pel;i++){
+     const a=u.a+(Math.random()-.5)*(pel>1?.3:.1);
+     const mesh=poolMesh(bulletMat,.5,.11,.11);mesh.visible=true;
+     bullets.push({x:u.x+Math.cos(u.a)*20,y:u.y+Math.sin(u.a)*20,
+      vx:Math.cos(a)*11,vy:Math.sin(a)*11,l:46,d:1,mesh:mesh,a:a,ox:u.x,oy:u.y})}
+    burst(u.x+Math.cos(u.a)*24,u.y+Math.sin(u.a)*24,'#ffd35a',2);
+   }
+  }
+ }
+ const before=allies.length;
+ allies=allies.filter(u=>{
+  if(u.hp>0)return true;
+  burst(u.x,u.y,'#53b8e0',18);scene.remove(u.m.g);return false});
+ if(allies.length<before)toast(t('allyDown'));
+}
 function startWave(){
  const ns=SC[Math.floor((wave-1)/5)%3];
  if(ns!==sc){sc=ns;walls=ns.walls;packs.forEach(k=>scene.remove(k.m));packs=[];
-  tur.forEach(u=>scene.remove(u.m.g));tur=[];P.x=W/2;P.y=H-110;buildWorld()}
+  tur.forEach(u=>scene.remove(u.m.g));tur=[];P.x=W/2;P.y=H-110;buildWorld();
+  /* 換地圖時亮出地圖名，讓玩家知道進了新場景 */
+  if(wave>1)banner(sceneName(sc),
+   t('hudWave')+' '+wave+(mode===0?'/15':''))}
  spawnLeft=Math.round((4+wave*2)*DF[diff].cnt);spawnT=0;
  waveLabel();
 }
@@ -1330,7 +2617,7 @@ function move(o,dx,dy){
  if(!hitWall(o.x,o.y+dy,o.r))o.y+=dy;
  o.x=Math.max(o.r,Math.min(W-o.r,o.x));o.y=Math.max(o.r,Math.min(H-o.r,o.y));
 }
-function spawn(sx,sy,lvl){
+function spawn(sx,sy,lvl,forceType){
  lvl=lvl||wave;
  let x=sx,y=sy;
  if(x===undefined){
@@ -1339,7 +2626,7 @@ function spawn(sx,sy,lvl){
  }
  const ts=['rifle'];if(lvl>=2)ts.push('shotgun');if(lvl>=3)ts.push('smg');if(lvl>=4)ts.push('sniper');
  if(lvl>=3)ts.push('bomber');if(lvl>=5)ts.push('shield');if(lvl>=7)ts.push('grenadier');
- const t=ts[Math.floor(Math.random()*ts.length)],T=ET[t];
+ const t=forceType||ts[Math.floor(Math.random()*ts.length)],T=ET[t];
  const m=makeEnemyModel(t);scene.add(m.g);
  const bhp=T.hp+Math.floor(lvl/3),hp=Math.max(1,Math.round(bhp*DF[diff].hp));
  enemies.push({x,y,t,r:12,bhp,hp,maxhp:hp,sp:(.9+Math.min(lvl*.08,1))*T.sp*(mode===2?1.3:1),
@@ -1362,7 +2649,7 @@ function shoot(){
   const mesh=poolMesh(w.p?laserMat:w.ex?rocketMat:bulletMat,w.p?2.6:w.ex?.7:.5,w.p?.09:.11,w.p?.09:.11);
   mesh.visible=true;
   bullets.push({x:P.x+Math.cos(P.a)*20,y:P.y+Math.sin(P.a)*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
-   l:Math.ceil(RG[P.cur]/w.spd),d:w.dmg,ex:w.ex,p:w.p,bn:w.bn,mesh,a});
+   l:Math.ceil(RG[P.cur]/w.spd),d:w.dmg,ex:w.ex,p:w.p,bn:w.bn,mesh,a,ox:P.x,oy:P.y});
  }
 }
 function placeTur(){
@@ -1379,7 +2666,7 @@ function turrets(){
   for(const e of enemies){const d=Math.hypot(e.x-u.x,e.y-u.y);if(d<bd&&los(u.x,u.y,e.x,e.y)){bd=d;n=e}}
   if(n){u.a=Math.atan2(n.y-u.y,n.x-u.x);
    if(u.cd<=0){u.cd=14;const a=u.a+(Math.random()-.5)*.08;const mesh=poolMesh(bulletMat,.5,.11,.11);mesh.visible=true;
-    bullets.push({x:u.x+Math.cos(u.a)*14,y:u.y+Math.sin(u.a)*14,vx:Math.cos(a)*11,vy:Math.sin(a)*11,l:60,d:1,mesh,a})}}
+    bullets.push({x:u.x+Math.cos(u.a)*14,y:u.y+Math.sin(u.a)*14,vx:Math.cos(a)*11,vy:Math.sin(a)*11,l:60,d:1,mesh,a,ox:u.x,oy:u.y})}}
  }
  tur=tur.filter(u=>{if(u.hp>0)return true;burst(u.x,u.y,'#9aa39d',20);scene.remove(u.m.g);return false});
 }
@@ -1394,6 +2681,7 @@ function lobs(){
   if(++g.f<45)return true;
   burst(g.x,g.y,'#ff8a3a',30);shake=8;snd(150,40,.35,'sawtooth',.08);
   for(const u of tur)if(Math.hypot(u.x-g.x,u.y-g.y)<70)u.hp-=g.d;
+  for(const u of allies)if(Math.hypot(u.x-g.x,u.y-g.y)<70)damageTarget(u,g.d);
   if(Math.hypot(P.x-g.x,P.y-g.y)<70&&P.inv<=0)hurt(g.d);
   scene.remove(g.mesh);if(g.ring)scene.remove(g.ring);return false});
 }
@@ -1524,6 +2812,7 @@ function steerEnemy(e,tg){
   if(hitWall(e.x+Math.cos(sa)*20,e.y+Math.sin(sa)*20,e.r)){e.strafe*=-1;sa=a+1.57*e.strafe}
   vx=Math.cos(sa)*.4*e.sp;vy=Math.sin(sa)*.4*e.sp;
  }
+ if(d<36&&d>0){vx+=(e.x-tg.x)/d*e.sp*.85;vy+=(e.y-tg.y)/d*e.sp*.85}
  /* 與其他敵人保持一點距離，避免全擠在同一個牆角互相卡住 */
  for(const o of enemies){
   if(o===e)continue;
@@ -1552,14 +2841,15 @@ function steerEnemy(e,tg){
 }
 function meleeTick(){
  const th=-1.57+3.14*(1-P.sw/12);
+ const rng=WP[P.cur].rng||90,md=WP[P.cur].mdmg||1;
  for(const e of enemies){
-  if(P.mh.includes(e)||Math.hypot(e.x-P.x,e.y-P.y)>=90+e.r)continue;
+  if(P.mh.includes(e)||Math.hypot(e.x-P.x,e.y-P.y)>=rng+e.r)continue;
   let d=Math.atan2(e.y-P.y,e.x-P.x)-P.a;d=Math.atan2(Math.sin(d),Math.cos(d));
-  if(d>=-1.57&&d<=th){P.mh.push(e);e.hp-=e.bhp/4;e.hit=6;burst(e.x,e.y,'#c4452d',6);
+  if(d>=-1.57&&d<=th){P.mh.push(e);e.hp-=e.bhp/4*md;e.hit=6;burst(e.x,e.y,'#c4452d',6);
    const a=Math.atan2(e.y-P.y,e.x-P.x);move(e,Math.cos(a)*14,Math.sin(a)*14)}}
 }
 function melee(){
- const R=90,half=1.57,ang=(x,y)=>{const d=Math.atan2(y-P.y,x-P.x)-P.a;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
+ const R=WP[P.cur].rng||90,half=1.57,ang=(x,y)=>{const d=Math.atan2(y-P.y,x-P.x)-P.a;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
  P.mh=[];
  eb=eb.filter(b=>{const keep=Math.hypot(b.x-P.x,b.y-P.y)>R||ang(b.x,b.y)>=half;if(!keep)scene.remove(b.mesh);return keep});
  shake=3;
@@ -1569,14 +2859,14 @@ function openShop(ctx){shopCtx=ctx||'wave';state='shop';down=false;$('tc').style
  bullets.concat(eb).forEach(b=>scene.remove(b.mesh));bullets=[];eb=[];
  $('shop').style.display='flex';renderShop()}
 function renderShop(){
- $('sm').textContent=shopCtx==='story'?fmt(t('shopStoryHead'),{m:P.money})
+ $('sm').textContent=shopCtx==='story'?fmt(t('shopStoryHead'),{s:t('shopNames')[story?story.ch:0],m:P.money})
   :fmt(t('shopDone'),{w:wave-1,m:P.money})+((wave-1)%5===0?fmt(t('shopNextScene'),{s:sceneName(SC[Math.floor((wave-1)/5)%3])}):'');
  $('next').textContent=t(shopCtx==='story'?'storyContinue':'nextWave');
  $('money').textContent=P.money;$('hpb').style.width=Math.max(0,P.hp)+'%';
  const el=$('items');el.innerHTML='';
  const add=(label,price,fn,dis)=>{const b=document.createElement('button');b.className='it';
   b.textContent=label+(price?'　$'+price:'');b.disabled=!!dis||P.money<price;
-  b.onclick=()=>{audio();P.money-=price;fn();snd(800,1200,.12,'sine',.04);renderShop()};el.appendChild(b)};
+  b.onclick=()=>{audio();P.money-=price;fn();uiClick('buy');renderShop()};el.appendChild(b)};
  ORDER.forEach(k=>{const w=WP[k],s=P.w[k];
   if(!s)add(fmt(t('buyWeapon'),{w:weaponName(k),mag:w.mag}),w.price,()=>{P.w[k]={mag:w.mag,res:w.buy[0]*2};P.cur=k;P.rel=0;setPlayerGun(k)});
   else add(fmt(t('weaponAmmo'),{w:weaponName(k),n:w.buy[0],have:s.mag+s.res}),w.buy[1],()=>{s.res+=w.buy[0]})});
@@ -1587,15 +2877,23 @@ function renderShop(){
   else add(fmt(t(P.sk.cur===k?'equipped':'equipSkill'),{n:skillName(k)}),0,()=>{P.sk.cur=k;P.sk.cd=0},P.sk.cur===k)});
 }
 function switchWeapon(k){if(!P.w[k])return;P.cur=k;P.rel=0;P.auto=false;setPlayerGun(k)}
-const STORY_LVL=[2,4,6,8];
 const mapCtx=$('map').getContext('2d');
-function spawnStoryEnemy(){
- const lvl=STORY_LVL[story.zone];
- for(let i=0;i<24;i++){
-  const a=Math.random()*Math.PI*2,d=460+Math.random()*220;
+/* 到達地點的次數越多，敵人等級與種類越多（各關有專屬敵人池） */
+function storyEnemyType(){
+ const pool=curChapter().pool.filter(e=>story.arrivals>=e[2]);
+ let tot=0;for(const e of pool)tot+=e[1];
+ let r=Math.random()*tot;
+ for(const e of pool){r-=e[1];if(r<=0)return e[0]}
+ return pool[0][0];
+}
+function spawnStoryEnemy(dmin,dmax){
+ const lvl=2+story.ch*2+story.zone+Math.floor(story.arrivals/2);
+ const lo=dmin||460,hi=dmax||680;
+ for(let i=0;i<28;i++){
+  const a=Math.random()*Math.PI*2,d=lo+Math.random()*(hi-lo);
   const x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;
   if(x<36||x>W-36||y<36||y>H-36||hitWall(x,y,16))continue;
-  spawn(x,y,lvl);return;
+  spawn(x,y,lvl,storyEnemyType());return;
  }
 }
 function spawnShopStation(){
@@ -1613,23 +2911,39 @@ function removeShopStation(){
  if(story.shop){scene.remove(story.shop.g);story.shop=null}
 }
 function arriveZone(){
- if(story.zone<3){
-  story.zone++;wave=story.zone+1;
-  P.money+=8;P.hp=Math.min(100,P.hp+15);
+ const C=curChapter();
+ story.arrivals++;
+ wave=story.arrivals+1;
+ P.money+=8+story.ch*2;P.hp=Math.min(100,P.hp+15);
+ for(const u of allies)u.hp=Math.min(u.maxhp,u.hp+30);
+ /* 我軍有損失時，到達目標點會有增援補上 */
+ if(allies.length<C.allies){
+  spawnAlly(C.allyKind,allies.length);
+  toast(t('allyJoin'));snd(700,1150,.2,'sine',.05);
+ }
+ if(story.zone<C.zones.length-1){
+  story.zone++;
   setBeacon();waveLabel();
   toast(fmt(t('objReached'),{a:story.zone}));
   snd(660,990,.3,'sine',.055);
-  const ambush=2+story.zone;
-  for(let i=0;i<ambush;i++)spawnStoryEnemy();
+  /* 到達次數越多，伏擊的敵人越多 */
+  const ambush=Math.min(8,2+Math.ceil(story.arrivals/2));
+  for(let i=0;i<ambush;i++)spawnStoryEnemy(340,580);
+ }else if(story.ch<3){
+  P.money+=20;P.hp=Math.min(100,P.hp+30);
+  toast(t('chapterClear'));
+  snd(660,1320,.45,'sine',.06);
+  setupChapter(story.ch+1,false);
  }else{
-  /* 最後目標：直升機從東北方飛來停機坪 */
+  /* 最後目標：直升機從東北方飛來軍事基地停機坪 */
   story.phase='heliIn';story.t=0;
-  const pad=ZONES[3],m=makeHeli();scene.add(m.g);
+  const pad=finalPad(),m=makeHeli();scene.add(m.g);
   story.heli={g:m.g,rotor:m.rotor,tail:m.tail,beaconMat:m.beaconMat,
    x:pad.x+1150,y:pad.y-950,h:34,heading:0,sx:pad.x+1150,sy:pad.y-950};
   setBeacon();toast(t('heliToast'));
   snd(300,700,.5,'sine',.06);
-  for(let i=0;i<3;i++)spawnStoryEnemy();
+  const ambush=Math.min(9,4+Math.ceil(story.arrivals/3));
+  for(let i=0;i<ambush;i++)spawnStoryEnemy(380,640);
  }
  updateStoryUI();
 }
@@ -1640,13 +2954,13 @@ function startLift(){
  /* 撤離動畫期間隱藏所有遊戲介面：第一人稱槍枝、底部武器欄、HUD 與目標小地圖 */
  viewG.visible=false;
  $('hud').style.display='none';$('hb').style.display='none';
- $('storyUI').classList.remove('on');
+ $('storyUI').classList.remove('on');$('banner').classList.remove('on');
  playerM.g.visible=false;
  snd(500,900,.5,'sine',.06);
 }
 function liftTick(){
  story.t++;
- const h=story.heli,pad=ZONES[3];
+ const h=story.heli,pad=finalPad();
  h.heading=-.6;
  h.h=30*Math.pow(Math.min(1,story.t/260),1.6);
  const d=Math.pow(Math.max(0,story.t-70)/60,2)*55;
@@ -1666,18 +2980,19 @@ function storyTick(){
   removeShopStation();story.shopT=3000;
   openShop('story');updateStoryUI();return;
  }
- /* 敵人持續在周圍刷新，越接近撤離點壓力越大 */
+ /* 敵人持續在周圍刷新：到達地點的次數越多，刷新越快、上限越高 */
  if(story.phase==='go'&&--story.spawnT<=0){
-  story.spawnT=Math.round(115/DF[diff].cnt);
-  const cap=Math.min(9,Math.max(4,Math.round((5+story.zone*1.5)*DF[diff].cnt)));
+  story.spawnT=Math.max(46,Math.round((118-story.arrivals*4)/DF[diff].cnt));
+  const cap=Math.min(15,Math.max(4,Math.round((4+story.arrivals*.75+story.ch)*DF[diff].cnt)));
   if(enemies.length<cap)spawnStoryEnemy();
+  if(story.arrivals>=8&&enemies.length<cap-1&&Math.random()<.6)spawnStoryEnemy();
  }
  if(story.phase==='go'){
-  const z=ZONES[story.zone];
+  const z=curZone();
   if(Math.hypot(P.x-z.x,P.y-z.y)<80)arriveZone();
  }else if(story.phase==='heliIn'){
   story.t++;
-  const pad=ZONES[3],h=story.heli,p=Math.min(1,story.t/430);
+  const pad=finalPad(),h=story.heli,p=Math.min(1,story.t/430);
   const e=p*p*(3-2*p);
   h.x=h.sx+(pad.x-h.sx)*e;
   h.y=h.sy+(pad.y-h.sy)*e;
@@ -1690,46 +3005,54 @@ function storyTick(){
    toast(t('boardHeli'));snd(700,1050,.3,'sine',.055)}
  }else if(story.phase==='board'){
   if(story.time%7===0){
-   const pad=ZONES[3];
+   const pad=finalPad();
    burst(pad.x+(Math.random()-.5)*150,pad.y+(Math.random()-.5)*150,'#cbb89a',3)}
-  const pad=ZONES[3];
+  const pad=finalPad();
   if(Math.hypot(P.x-pad.x,P.y-pad.y)<76)startLift();
  }
  updateStoryUI();
 }
 function updateStoryUI(){
  if(mode!==2||!story||!P)return;
- const pad=ZONES[3];
- const target=story.phase==='go'?ZONES[story.zone]:pad;
+ const C=curChapter();
+ const target=story.phase==='go'?curZone():finalPad();
  const dist=Math.round(Math.hypot(P.x-target.x,P.y-target.y)/20);
- $('objHead').textContent=fmt(t('objHead'),{a:Math.min(4,story.zone+1)});
+ $('objHead').textContent=fmt(t('objHead'),{name:t('chapterNames')[story.ch],
+  a:Math.min(C.zones.length,story.zone+1),n:C.zones.length});
  const label=story.phase==='heliIn'?t('heliIncoming')
   :story.phase==='board'||story.phase==='lift'||story.phase==='done'?t('boardHeli')
-  :t('storyObj')[story.zone];
- const txt=label+' · '+fmt(t('objDist'),{d:dist});
+  :t('storyObj')[story.ch][story.zone];
+ const txt=label+' · '+fmt(t('objDist'),{d:dist})+' · '+fmt(t('allyCount'),{n:allies.length});
  if($('objText').textContent!==txt)$('objText').textContent=txt;
+ const mc=$('map'),mh=Math.max(70,Math.min(150,Math.round(160*H/W)));
+ if(mc.height!==mh)mc.height=mh;
  drawMap();
 }
 function drawMap(){
- const g=mapCtx,mw=160,mh=122,sx=mw/W,sy=mh/H;
- g.fillStyle='#2b2e2c';g.fillRect(0,0,mw,mh);
+ const mc=$('map'),g=mapCtx,mw=mc.width,mh=mc.height,sx=mw/W,sy=mh/H;
+ g.fillStyle=story.ch===1?'#33402c':story.ch===2?'#3a3f42':'#2b2e2c';
+ g.fillRect(0,0,mw,mh);
  for(const w of walls){
-  g.fillStyle=w.car?'#4a4038':'#5b5348';
+  g.fillStyle=w.car?'#4a4038':w.kind==='water'?'#2e6b8a':w.kind==='tree'?'#2c4a3a':
+   w.kind==='fence'?'#8a949a':'#5b5348';
   g.fillRect(w.x*sx,w.y*sy,Math.max(1.5,w.w*sx),Math.max(1.5,w.h*sy))}
  if(story.shop){
   g.fillStyle='#53e08a';g.font='bold 11px sans-serif';g.textAlign='center';
   g.fillText('$',story.shop.x*sx,story.shop.y*sy+4)}
- const target=story.phase==='go'?ZONES[story.zone]:ZONES[3];
+ const target=story.phase==='go'?curZone():finalPad();
+ const last=story.ch===3&&story.zone>=curChapter().zones.length-1;
  const pulse=3.4+Math.sin(time*6)*1.3;
- g.strokeStyle=story.zone>=3?'#53e0c8':'#ffb84a';g.lineWidth=2;
+ g.strokeStyle=last?'#53e0c8':'#ffb84a';g.lineWidth=2;
  g.beginPath();g.arc(target.x*sx,target.y*sy,pulse+2.4,0,6.29);g.stroke();
- g.fillStyle=story.zone>=3?'#53e0c8':'#ffb84a';
+ g.fillStyle=last?'#53e0c8':'#ffb84a';
  g.beginPath();g.arc(target.x*sx,target.y*sy,2.6,0,6.29);g.fill();
  if(story.heli&&(story.phase==='board'||story.phase==='lift')){
   g.fillStyle='#53e0c8';g.font='bold 10px sans-serif';g.textAlign='center';
-  g.fillText('H',ZONES[3].x*sx,ZONES[3].y*sy-7)}
+  g.fillText('H',finalPad().x*sx,finalPad().y*sy-7)}
  g.fillStyle='#ff5544';
  for(const e of enemies)g.fillRect(e.x*sx-1.4,e.y*sy-1.4,2.8,2.8);
+ g.fillStyle='#53b8e0';
+ for(const u of allies){g.beginPath();g.arc(u.x*sx,u.y*sy,2.4,0,6.29);g.fill()}
  g.save();g.translate(P.x*sx,P.y*sy);g.rotate(P.a);
  g.fillStyle='#fff';g.beginPath();
  g.moveTo(6,0);g.lineTo(-4,-3.6);g.lineTo(-4,3.6);g.closePath();g.fill();
@@ -1764,6 +3087,9 @@ function update(){
    if(n){let d=Math.atan2(n.y-P.y,n.x-P.x)-fpsYaw;
     fpsYaw+=Math.atan2(Math.sin(d),Math.cos(d))*.16}}
   P.a=fpsYaw;mx=P.x+Math.cos(P.a)*280;my=P.y+Math.sin(P.a)*280;
+ }else if(TM&&mode===2){
+  /* 故事模式手機第三人稱：拖動畫面手動瞄準（fpsYaw 即瞄準方向），不自動瞄準 */
+  P.a=fpsYaw;mx=P.x+Math.cos(P.a)*280;my=P.y+Math.sin(P.a)*280;
  }else{
   if(TM){let n=null,bd=1e9;for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);
    if(d<bd&&los(P.x,P.y,e.x,e.y)){bd=d;n=e}}if(n){mx=n.x;my=n.y}}
@@ -1784,7 +3110,7 @@ function update(){
   for(const e of enemies)if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+2){
    if(b.h&&b.h.includes(e))continue;
    let dm=b.d;
-   if(e.t==='shield'){let df=Math.atan2(b.y-e.y,b.x-e.x)-Math.atan2(P.y-e.y,P.x-e.x);
+   if(ET[e.t].shield){let df=Math.atan2(b.y-e.y,b.x-e.x)-Math.atan2((b.oy!==undefined?b.oy:P.y)-e.y,(b.ox!==undefined?b.ox:P.x)-e.x);
     df=Math.abs(Math.atan2(Math.sin(df),Math.cos(df)));if(df<1.1){dm*=.2;burst(b.x,b.y,'#ffffff',3)}}
    e.hp-=dm;e.hit=5;burst(b.x,b.y,'#c4452d',5);
    if(b.ex){boom(b);scene.remove(b.mesh);return false}
@@ -1793,32 +3119,45 @@ function update(){
   return true});
  for(const e of enemies){
   if(e.dummy){e.px=e.x;e.py=e.y;e.a=Math.atan2(P.y-e.y,P.x-e.x);if(e.hit>0)e.hit--;continue}
-  let tg=P,bt2=230;for(const u of tur){const du=Math.hypot(u.x-e.x,u.y-e.y);if(du<bt2){bt2=du;tg=u}}
+  let tg=P,bt2=Math.hypot(P.x-e.x,P.y-e.y);
+  for(const u of tur){const du=Math.hypot(u.x-e.x,u.y-e.y);if(du<230&&du<bt2){bt2=du;tg=u}}
+  for(const u of allies){const du=Math.hypot(u.x-e.x,u.y-e.y)*1.12;
+   if(du<340&&du<bt2){bt2=du;tg=u}}
   e.px=e.x;e.py=e.y;
   const{a,d,canSee}=steerEnemy(e,tg);
   if(e.hit>0)e.hit--;
   const D=DF[diff],fr=D.fr;
-  if(e.t==='bomber'){
+  const beh=ET[e.t].beh||e.t;
+  if(beh==='bomber'){
    if(d<30&&canSee){e.hp=0;e.nr=true;burst(e.x,e.y,'#ffb84a',30);shake=8;snd(150,40,.35,'sawtooth',.08);
     for(const u of tur)if(Math.hypot(u.x-e.x,u.y-e.y)<70)u.hp-=D.dmg*2;
+    for(const u of allies)if(Math.hypot(u.x-e.x,u.y-e.y)<70)damageTarget(u,D.dmg*2);
     if(Math.hypot(P.x-e.x,P.y-e.y)<70&&P.inv<=0)hurt(D.dmg*2)}
-  }else if(e.t==='grenadier'){
+  }else if(beh==='grenadier'){
    if(--e.cd<=0){e.cd=(170+Math.random()*60)*fr;const g=mkGren(e.x,e.y,tg.x,tg.y);
     g.f=0;g.d=Math.round(D.dmg*1.5);eg.push(g)}
-  }else if(e.t==='sniper'){
+  }else if(beh==='sniper'){
    e.aim=canSee&&e.cd<45?1:0;
    if(--e.cd<=0){
     if(canSee){e.cd=(200+Math.random()*80)*fr;e.aim=0;efire(e,a,1,.02,9,Math.round(D.dmg*2.2))}
     else e.cd=12}
-  }else if(e.t==='smg'){
+  }else if(beh==='smg'){
    if(e.burst>0){
     if(!canSee){e.burst=0;e.cd=Math.min(e.cd,20)}
     else if(--e.cd<=0){efire(e,a,1,.2,5,Math.round(D.dmg*.6));e.cd=6;
      if(--e.burst===0)e.cd=(110+Math.random()*60)*fr}}
    else if(--e.cd<=0){if(canSee){e.burst=4;e.cd=0}else e.cd=12}
+  }else if(beh==='melee'){
+   /* 野狼撕咬／獄警警棍：貼身才攻擊，打玩家也打我軍與砲台 */
+   if(e.cd>0)e.cd--;
+   if(d<(ET[e.t].mr||46)&&canSee&&e.cd<=0){
+    e.cd=ET[e.t].mcd||60;
+    damageTarget(tg,Math.round(D.dmg*(ET[e.t].dm||1)));
+    burst(tg.x,tg.y,'#ffb84a',5);
+    snd(e.t==='wolf'?500:650,220,.12,'sawtooth',.04)}
   }else if(--e.cd<=0){
    if(!canSee)e.cd=12;
-   else if(e.t==='shotgun'){e.cd=(130+Math.random()*60)*fr;if(d<260)efire(e,a,5,.55,4,Math.round(D.dmg*.7))}
+   else if(beh==='shotgun'){e.cd=(130+Math.random()*60)*fr;if(d<280)efire(e,a,5,.55,4,Math.round(D.dmg*.7))}
    else{e.cd=(90+Math.random()*80)*fr;efire(e,a,1,.25,4.2,D.dmg)}
   }
  }
@@ -1833,16 +3172,19 @@ function update(){
  eb=eb.filter(b=>{
   if(b.x<0||b.x>W||b.y<0||b.y>H||hitWall(b.x,b.y,2)){scene.remove(b.mesh);return false}
   for(const u of tur)if(Math.hypot(u.x-b.x,u.y-b.y)<u.r+2){u.hp-=b.d;burst(b.x,b.y,'#9aa39d',3);scene.remove(b.mesh);return false}
+  for(const u of allies)if(Math.hypot(u.x-b.x,u.y-b.y)<u.r+2){damageTarget(u,b.d);scene.remove(b.mesh);return false}
   if(Math.hypot(P.x-b.x,P.y-b.y)<P.r+2){if(P.inv<=0)hurt(b.d);scene.remove(b.mesh);return false}
   return true});
  packs=packs.filter(k=>{
   if(Math.hypot(P.x-k.x,P.y-k.y)<P.r+10){
-   if(k.t==='a'){const g=WP[P.cur].melee?(P.last||'pistol'):P.cur;P.w[g].res+=WP[g].mag;
-    if(WP[P.cur].melee&&P.auto)switchWeapon(g)}
+   if(k.t==='a'){const g=WP[P.cur].melee?(P.last||'pistol'):P.cur;
+    if(P.w[g]&&WP[g].mag){P.w[g].res+=WP[g].mag;
+     if(WP[P.cur].melee&&P.auto)switchWeapon(g)}
+    else P.hp=Math.min(100,P.hp+15)}
    else P.hp=Math.min(100,P.hp+25);
    snd(900,1400,.12,'sine',.04);scene.remove(k.m);return false}
   return true});
- grenades();lobs();turrets();
+ grenades();lobs();turrets();allyTick();
  storyTick();tutTick();
  if(state!=='play')return;
  if(!tut&&mode!==2&&!enemies.length&&spawnLeft===0){
@@ -1853,7 +3195,7 @@ function update(){
 }
 function syncHUD(){
  if(!WP[P.cur].melee){const q=P.w[P.cur];
-  if(q.mag+q.res<=0&&P.rel<=0){P.last=P.cur;switchWeapon('knife');P.auto=true}}
+  if(q.mag+q.res<=0&&P.rel<=0){P.last=P.cur;switchWeapon(KO[4]);P.auto=true}}
  const s=P.w[P.cur];
  $('hpb').style.width=Math.max(0,P.hp)+'%';
  $('hpb').style.background=P.hp>35?'linear-gradient(90deg,#3fae5a,#7ed957)':'#e0522e';
@@ -1929,6 +3271,15 @@ function syncScene(dt){
    e.laser=new THREE.Line(geo,laserLineMat);e.laser.position.y=1.32;e.m.g.add(e.laser)}
   if(!e.aim&&e.laser){e.m.g.remove(e.laser);e.laser.geometry.dispose();e.laser=null}
  }
+ for(const u of allies){
+  u.m.g.position.x=X(u.x);u.m.g.position.z=Z(u.y);
+  u.m.g.rotation.y=-(u.a||0);
+  animateModel(u.m,Math.hypot(u.x-u.px,u.y-u.py)>.05,dt);
+  u.m.flashMats.forEach(mt=>{mt.emissive.setHex(u.hit?0xffffff:0x000000);
+   mt.emissiveIntensity=u.hit?.8:0});
+  const frac=Math.max(0,u.hp/u.maxhp);
+  u.m.hpFg.scale.x=Math.max(.001,frac);u.m.hpFg.position.x=-(1-frac)/2;
+  u.m.hpBg.quaternion.copy(camera.quaternion);u.m.hpFg.quaternion.copy(camera.quaternion)}
  for(const u of tur){u.m.g.position.x=X(u.x);u.m.g.position.z=Z(u.y);u.m.head.rotation.y=-u.a;
   const frac=Math.max(0,u.hp/u.mh);u.m.hpFg.scale.x=Math.max(.001,frac);u.m.hpFg.position.x=-(1-frac)/2;
   u.m.hpBg.quaternion.copy(camera.quaternion);u.m.hpFg.quaternion.copy(camera.quaternion)}
@@ -1966,18 +3317,18 @@ function syncScene(dt){
  if(shake>.3&&dt>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   sx=(Math.random()-.5)*shake*.045;sz=(Math.random()-.5)*shake*.045}
  if(state==='menu'){
-  /* 封面鏡頭：從倉庫東南方高處俯瞰整張地圖，緩慢左右擺動，不繞到背面 */
+  /* 封面鏡頭：從東南方高處俯瞰玩家所在位置，緩慢左右擺動並在 10 秒內緩緩推近；
+     注視點左移，讓主角落在左側選單欄右邊的畫面裡 */
   camBlend=0;
   if(camera.fov!==52){camera.fov=52;camera.updateProjectionMatrix()}
-  const sway=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin(time*.16)*.24;
-  if(SC.indexOf(sc)===3){
-   camera.position.set(8+sway*2.2,12.5,16.5);
-   camera.lookAt(-2.5,.6,-7);
-  }else{
-   const az=.62+sway,rad=aspect<.8?33:aspect<1.2?30:28;
-   camera.position.set(Math.sin(az)*rad,rad*.6,Math.cos(az)*rad);
-   camera.lookAt(0,.5,-.8);
-  }
+  const rm=reducedMotion();
+  const sway=rm?0:Math.sin(time*.16)*.24;
+  const az=.62+sway;
+  const rad=(aspect<.8?31:aspect<1.2?27:24.5)*(rm?1:1.05-.09*Math.min(1,coverT/10));
+  const fx=X(P.x),fz=Z(P.y);
+  camera.position.set(fx+Math.sin(az)*rad,rad*.78,fz+Math.cos(az)*rad);
+  const shift=aspect<.8?7.2:aspect<1.2?3.6:5.4;
+  camera.lookAt(fx-Math.cos(az)*shift,.6,fz+Math.sin(az)*shift);
  }else{
   /* F 切換人稱：鏡頭在第三人稱跟隨與第一人稱眼睛之間平滑移動，FOV 同步拉寬 */
   camBlend+=((fps?1:0)-camBlend)*Math.min(1,dt*4.5);
@@ -2011,7 +3362,7 @@ function syncScene(dt){
  }
  if(mode===2&&story&&(story.phase==='lift'||story.phase==='done')&&story.heli){
   /* 撤離鏡頭：站在停機坪旁看直升機載著玩家升空遠去 */
-  const pad=ZONES[3],h=story.heli;
+  const pad=finalPad(),h=story.heli;
   camera.position.set(X(pad.x)-13,6.5,Z(pad.y)+13);
   camera.lookAt(X(h.x),h.h+2,Z(h.y));
   if(Math.abs(camera.fov-55)>.05){camera.fov=55;camera.updateProjectionMatrix()}
@@ -2030,26 +3381,95 @@ function over(win){
  $('hud').style.display='';$('hb').style.display='';
  snd(win?660:220,win?990:70,.6,'sine',.06);
 }
+/* 封面地圖輪播：每 10 秒換一張地圖（故事四關→戰役三圖），
+   每張圖玩家／我軍／敵人與武器都配合該場景佈置，鏡頭緩慢推近 */
+const COVER_ORDER=[3,4,5,6,0,1,2];
+const COVER_STAGE=[
+ {W:800,H:520,p:[400,345],a:-1.25,gun:'pistol',col:0x3d6f8e,melee:'knife',
+  foes:[['rifle',295,185],['shotgun',505,175],['smg',400,120],['shield',565,265],
+   ['sniper',235,270],['bomber',472,152]]},
+ {W:800,H:520,p:[400,350],a:-1.8,gun:'pistol',col:0x3d6f8e,melee:'knife',
+  foes:[['rifle',255,150],['shotgun',545,150],['grenadier',400,115],['smg',600,265],
+   ['bomber',215,270],['shield',470,255]]},
+ {W:800,H:520,p:[400,395],a:-1.4,gun:'pistol',col:0x3d6f8e,melee:'knife',
+  foes:[['rifle',260,255],['smg',545,255],['sniper',300,105],['shield',480,140],
+   ['shotgun',200,140],['grenadier',620,140]]},
+ {W:2000,H:1520,p:[990,615],a:-1.1,gun:'pistol',col:0x3d6f8e,melee:'knife',
+  allyKind:'survivor',allies:[[925,685],[1055,690]],
+  foes:[['sniper',1080,470],['grenadier',1150,540],['rifle',960,500],['shield',1075,600],
+   ['shotgun',1160,650],['smg',880,545],['bomber',1210,470]]},
+ {W:2200,H:1600,p:[930,980],a:-1.35,gun:'shotgun',col:0x5d6b3a,melee:'axe',
+  allyKind:'hunterAlly',allies:[[855,1045],[1005,1055],[925,1095]],
+  foes:[['wolf',1010,860],['wolf',1080,830],['poacher',900,760],['hunter',700,600],
+   ['poacher',1240,900]]},
+ {W:1900,H:1450,p:[700,470],a:-1.5,gun:'crowbar',col:0xd96c26,melee:'crowbar',
+  allyKind:'prisoner',allies:[[632,532],[768,532],[700,588]],
+  foes:[['guard',638,392],['guard',762,396],['guardPistol',548,428],['riot',872,468],
+   ['guardSniper',958,392]]},
+ {W:2600,H:1900,p:[1630,1015],a:-1.35,gun:'ar',col:0x4a5d3a,melee:'knife',
+  allyKind:'army',allies:[[1555,1090],[1705,1095],[1600,1148],[1682,1152]],
+  foes:[['soldier',1555,855],['soldier',1765,845],['specops',1875,955],['shield',1495,945],
+   ['grenadier',1675,790],['sniper',1950,760]]}];
+let coverPos=0,coverT=0,coverFadeIn=0;
+const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function updateMapTag(){
+ const name=t('scenes')[COVER_ORDER[coverPos]];
+ $('mapTagName').textContent=name;
+ $('mapTag').setAttribute('aria-label',name);
+ const dots=$('mapTagDots');
+ if(dots.children.length!==COVER_ORDER.length){dots.innerHTML='';
+  COVER_ORDER.forEach(()=>dots.appendChild(document.createElement('i')))}
+ [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===coverPos));
+}
 function stageCover(){
- /* 封面佈景：末日都市中央，玩家與敵人用遊戲內模型在街口對峙 */
+ const idx=COVER_ORDER[coverPos],cfg=COVER_STAGE[idx];
  clearEntities();clearStoryProps();
  $('storyUI').classList.remove('on');
- setWorld(2000,1520);sc=SC[3];walls=sc.walls;buildWorld();
- P.x=940;P.y=795;P.a=-.95;P.hp=100;P.cur='pistol';P.rel=0;
+ setWorld(cfg.W,cfg.H);sc=SC[idx];walls=sc.walls;buildWorld();
+ P.x=cfg.p[0];P.y=cfg.p[1];P.a=cfg.a;P.hp=100;P.cur=cfg.gun;P.rel=0;
+ P.w={};P.w[cfg.gun]={mag:WP[cfg.gun].mag||1,res:36};P.w[cfg.melee]={mag:1,res:0};
+ KO[4]=cfg.melee;
  P.moving=false;P.dash=0;P.inv=0;P.sw=0;flash=0;shake=0;dmgFlash=0;
  playerM.g.visible=true;
- $('dmg').style.opacity=0;setPlayerGun('pistol');
- [['sniper',1010,600],['grenadier',1085,655],['rifle',905,690],['shield',1045,760],
-  ['shotgun',1135,815],['smg',845,760],['bomber',1180,700]].forEach(function(s){
+ $('dmg').style.opacity=0;
+ playerM.cloth.color.set(cfg.col);sleeveMat.color.set(cfg.col);
+ setPlayerGun(cfg.gun);
+ cfg.foes.forEach(function(s){
   const m=makeEnemyModel(s[0]);m.hpBg.visible=m.hpFg.visible=false;scene.add(m.g);
   enemies.push({x:s[1],y:s[2],px:s[1],py:s[2],t:s[0],r:12,hp:10,maxhp:10,hit:0,aim:0,
    a:Math.atan2(P.y-s[2],P.x-s[1]),m:m})});
- camT.set(0,0,0);
+ (cfg.allies||[]).forEach(function(s){
+  const m=makeAllyModel(cfg.allyKind);m.hpBg.visible=m.hpFg.visible=false;scene.add(m.g);
+  allies.push({x:s[0],y:s[1],r:12,hp:80,maxhp:80,a:cfg.a,kind:cfg.allyKind,slot:0,
+   m:m,px:s[0],py:s[1],hit:0})});
+ camT.set(X(P.x),0,Z(P.y));
  playerM.body.visible=true;playerM.legs.forEach(l=>l.hip.visible=true);
  viewG.visible=false;exitLock();
+ updateMapTag();
 }
+function nextCoverMap(){
+ coverT=0;coverPos=(coverPos+1)%COVER_ORDER.length;
+ stageCover();coverFadeIn=reducedMotion()?0:.45;
+}
+/* 每幀推進輪播計時：最後 0.45 秒淡出、換圖後淡入；圖鑑開啟時暫停 */
+function coverTick(dt){
+ const on=state==='menu'&&$('dex').style.display!=='flex';
+ $('mapTag').style.display=on?'flex':'none';
+ if(!on){$('mapFade').style.opacity=0;return}
+ coverT+=dt;
+ if(coverT>=10)nextCoverMap();
+ let op=0;
+ if(!reducedMotion()){
+  if(coverFadeIn>0){coverFadeIn=Math.max(0,coverFadeIn-dt);op=coverFadeIn/.45}
+  else if(coverT>9.55)op=(coverT-9.55)/.45;
+ }
+ $('mapFade').style.opacity=op.toFixed(3);
+ $('mapTagBar').style.width=Math.min(100,coverT*10)+'%';
+}
+$('mapTag').onclick=nextCoverMap;
 function cover(){
- clearDummy();tut=null;$('tut').classList.remove('on');
+ clearDummy();tut=null;$('tut').classList.remove('on');$('banner').classList.remove('on');
+ KO[4]='knife';playerM.cloth.color.set(0x3d6f8e);sleeveMat.color.set(0x3d6f8e);
  down=false;joy.on=false;for(const kk in keys)keys[kk]=false;
  mode=2;fps=false;camBlend=0;
  state='menu';ovCtx={kind:'cover'};renderOverlayText();
@@ -2058,6 +3478,7 @@ function cover(){
  $('pauseOv').style.display='none';
  $('ov').classList.add('cover');
  $('hud').style.display='none';$('hb').style.display='none';
+ coverT=0;coverFadeIn=0;$('mapFade').style.opacity=0;
  stageCover();
 }
 /* 教學模式：8 步實作引導，靶子是靜止不開火的紅色假人；
@@ -2149,6 +3570,7 @@ function tutDone(){
 function startTutorial(){
  audio();clearDummy();clearEntities();clearStoryProps();
  mode=0;$('storyUI').classList.remove('on');setWorld(800,520);
+ KO[4]='knife';playerM.cloth.color.set(0x3d6f8e);sleeveMat.color.set(0x3d6f8e);
  tut={step:0,moved:0,px:0,py:0,dummy:null,ring:null,done:false};
  P={x:W/2,y:H-110,r:12,hp:100,money:0,rel:0,rt:70,cd:0,a:-Math.PI/2,cur:'pistol',
   w:{pistol:{mag:12,res:60},knife:{mag:1,res:0}},sk:{owned:[],cur:null,cd:0},
@@ -2198,8 +3620,13 @@ $('tutb').onclick=startTutorial;
 $('tutSkip').addEventListener('pointerdown',e=>{e.preventDefault();audio();tutAdvance()});
 $('tutExit').addEventListener('pointerdown',e=>{e.preventDefault();audio();cover()});
 const ENEMY=[['rifle','2'],['shotgun','3'],['smg','2'],['bomber','2'],
- ['sniper','1'],['shield','6'],['grenadier','3']];
-const DM={rifle:d=>d,shotgun:d=>Math.round(d*.7),smg:d=>Math.round(d*.6),bomber:d=>d*2,sniper:d=>Math.round(d*2.2),shield:d=>d,grenadier:d=>Math.round(d*1.5)};
+ ['sniper','1'],['shield','6'],['grenadier','3'],
+ ['wolf','2'],['poacher','3'],['hunter','2'],['guard','3'],
+ ['guardPistol','3'],['riot','7'],['soldier','3'],['specops','3']];
+const DM={rifle:d=>d,shotgun:d=>Math.round(d*.7),smg:d=>Math.round(d*.6),bomber:d=>d*2,
+ sniper:d=>Math.round(d*2.2),shield:d=>d,grenadier:d=>Math.round(d*1.5),
+ wolf:d=>Math.round(d*.8),poacher:d=>Math.round(d*.7),hunter:d=>Math.round(d*2.2),
+ guard:d=>d,guardPistol:d=>d,riot:d=>Math.round(d*1.25),soldier:d=>d,specops:d=>Math.round(d*.6)};
 let dexTab=0;
 function dex(tab){
  dexTab=tab;
@@ -2209,7 +3636,9 @@ function dex(tab){
    DF.map(x=>DM[r[0]](x.dmg)).join(' / ')+(t('dn')[r[0]]||'')]})
   :KO.map((k,i)=>{const gr=t('gunRows')[i];
    return [i+1,weaponName(k),gr[0],WP[k].melee?'∞':WP[k].mag,gr[1],
-   k==='knife'?'90':RG[k],k==='knife'?'—':(WP[k].rel/60).toFixed(1)+' '+t('sec'),gr[2]]});
+   k==='knife'?'90':RG[k],k==='knife'?'—':(WP[k].rel/60).toFixed(1)+' '+t('sec'),gr[2]]})
+   .concat([['crowbar',8],['axe',9]].map(x=>{const gr=t('gunRows')[x[1]];
+    return [5,weaponName(x[0]),gr[0],'∞',gr[1],WP[x[0]].rng,'—',gr[2]]}));
  $('dc').innerHTML='<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+
   rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
  $('tw').classList.toggle('on',!tab);$('te').classList.toggle('on',!!tab);
@@ -2237,8 +3666,15 @@ $('go').onclick=()=>{if(ovCtx.kind==='over')startRun();
 function closeControls(){if(state!=='controls')return;audio();$('ctlOv').style.display='none';
  down=false;joy.on=false;for(const k in keys)keys[k]=false;
  state='play';if(TM)$('tc').style.display='block';applyView();lockMouse();scheduleLockRetry();
- if(mode===2)toast(t('storyObj')[0])}
+ if(mode===2){banner(t('chapterNames')[0],t('chapterSubs')[0]);
+  toast(t('storyObj')[0][0])}}
 $('ctlGo').onclick=closeControls;
+let bannerT=0;
+function banner(title,sub){
+ $('bannerT').textContent=title;$('bannerS').textContent=sub||'';
+ $('banner').classList.add('on');
+ clearTimeout(bannerT);bannerT=setTimeout(()=>$('banner').classList.remove('on'),2800);
+}
 function toast(msg){if(tut&&state==='play')return;const t=$('toast');t.textContent=msg;t.classList.add('on');
  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 /* 第一人稱：滑鼠永遠固定在畫面中央準星上（pointer lock，游標隱藏，
@@ -2307,7 +3743,7 @@ function applyView(){
  viewG.visible=fp;
  renderer.domElement.style.cursor=(state==='play'&&!TM)?'none':'';
  $('bv').textContent=fps?t('tps'):t('fps');
- $('bv').style.display=(mode===2&&!tut)?'none':'';
+ $('bv').style.display='';$('bv').classList.toggle('story',mode===2&&!tut);
  const c=$('cross');
  if(state==='play'&&(fps||!TM)){c.style.display='block';
   if(fps){c.style.left='50%';c.style.top='50%'}
@@ -2316,11 +3752,10 @@ function applyView(){
 }
 function toggleView(){
  if(state!=='play')return;
- if(mode===2&&!tut){toast(t('fpsOnly'));return}
  fps=!fps;
  lastMouseX=lastMouseY=null;
  if(fps){fpsYaw=P.a;fpsPitch=0;lockMouse();scheduleLockRetry();
-  toast(TM?t('fpsToastTM'):t('fpsToastPC'))}
+  toast(TM?t(mode===2?'fpsToastStoryTM':'fpsToastTM'):t('fpsToastPC'))}
  else{exitLock();toast(t('tpsToast'))}
  applyView();snd(fps?700:500,fps?1000:350,.12,'sine',.04);
 }
@@ -2352,13 +3787,13 @@ document.addEventListener('visibilitychange',()=>{
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
  if(listening){e.preventDefault();
-  if(k==='escape'){listening=null;renderKeys();
+  if(k==='escape'){listening=null;renderKeys();uiClick('back');
    if(document.activeElement)document.activeElement.blur();return}
   /* 方向鍵、數字鍵、N／Q／P／Enter／Tab 為固定功能鍵，不能綁定 */
-  if(k==='enter'||k==='tab'||k==='n'||k==='q'||k==='p'||k.startsWith('arrow')||/^[1-8]$/.test(k))return;
+  if(k==='enter'||k==='tab'||k==='n'||k==='q'||k==='p'||k.startsWith('arrow')||/^[1-8]$/.test(k)){uiClick('denied');return}
   const other=Object.keys(KB).find(a=>a!==listening&&KB[a]===k);
   if(other)KB[other]=KB[listening];
-  KB[listening]=k;listening=null;renderKeys();applyLang();
+  KB[listening]=k;listening=null;renderKeys();applyLang();uiClick('select');
   if(document.activeElement)document.activeElement.blur();return}
  keys[k]=true;
  if(state==='controls'){if(k==='enter'||k===' '){e.preventDefault();closeControls()}return}
@@ -2386,10 +3821,11 @@ function aimAt(cx,cy){
 let lookTouch=null;
 addEventListener('pointermove',e=>{
  if(TM){
-  /* 手機第一人稱：拖動畫面轉向（故事模式沒有自動瞄準帶路） */
-  if(lookTouch&&e.pointerId===lookTouch.id&&state==='play'&&fps){
+  /* 手機拖動畫面轉向／瞄準：第一人稱轉視角，故事模式第三人稱轉瞄準方向
+     （故事模式第一／第三人稱都沒有自動瞄準帶路） */
+  if(lookTouch&&e.pointerId===lookTouch.id&&state==='play'&&(fps||mode===2)){
    fpsYaw+=(e.clientX-lookTouch.x)*.0052;
-   fpsPitch=Math.max(-.6,Math.min(.5,fpsPitch-(e.clientY-lookTouch.y)*.0052));
+   if(fps)fpsPitch=Math.max(-.6,Math.min(.5,fpsPitch-(e.clientY-lookTouch.y)*.0052));
    lookTouch.x=e.clientX;lookTouch.y=e.clientY}
   return;
  }
@@ -2413,7 +3849,7 @@ addEventListener('pointermove',e=>{
  }
 });
 renderer.domElement.addEventListener('pointerdown',e=>{
- if(TM){if(state==='play'&&fps)lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};return}
+ if(TM){if(state==='play'&&(fps||mode===2))lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};return}
  audio();
  mouseCX=e.clientX;mouseCY=e.clientY;lastMouseX=e.clientX;lastMouseY=e.clientY;
  if(fps){
@@ -2477,8 +3913,11 @@ let last=performance.now(),acc=0;
 function loop(now){
  requestAnimationFrame(loop);
  try{
-  let dt=Math.min(.1,(now-last)/1000);last=now;
+  const rawDt=Math.min(1,(now-last)/1000);
+  let dt=Math.min(.1,rawDt);last=now;
   if(state==='pause')dt=0;else time+=dt;
+  coverTick(state==='pause'?0:rawDt); /* 輪播用真實時間，低幀率也準時 10 秒換圖 */
+  musicTick(); /* 依封面／故事／戰役／教學與暫停、商店狀態切換、壓低配樂 */
   const playing=state==='play'&&!TM;
   if(document.body.classList.contains('playing')!==playing)document.body.classList.toggle('playing',playing);
   if(state==='play'||state==='cutscene'){acc+=dt;let n=0;
